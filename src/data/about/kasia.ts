@@ -13,26 +13,9 @@ export const kasiaData: MeetKasiaData = {
   ],
   timeline: [
     {
-      year: "2013",
-      title: "Environmental Engineering",
-      detail: "Master of Science degree completed in Poland",
-    },
-    {
-      year: "2015",
-      title: "Hospitality in Sydney",
-      detail: "Sommelier, leadership and management roles in restaurants",
-    },
-    {
-      year: "2019",
-      title: "Certified Sommelier (CMS)",
-    },
-    {
-      year: "2021",
-      title: "WSET Diploma begins",
-    },
-    {
-      year: "2023",
-      title: "WSET Diploma completed (Merit)",
+      year: "Today",
+      title: "Wine Words / Decanter Writer",
+      detail: "Stage 2 MW student • Wine Judge • Educator • Independent Writer",
     },
     {
       year: "2024",
@@ -40,9 +23,28 @@ export const kasiaData: MeetKasiaData = {
       detail: "Accepted into the MW study programme",
     },
     {
-      year: "Today",
-      title: "Wine Words",
-      detail: "Stage 2 MW student • Wine Judge • Educator • Independent Writer",
+      year: "2023",
+      title: "WSET Diploma completed (Merit)",
+    },
+    {
+      year: "2020",
+      title: "My Wine Adviser",
+      detail:
+        "Co-founder of a wine consultancy specialising in curating wine lists",
+    },
+    {
+      year: "2019",
+      title: "Certified Sommelier (CMS)",
+    },
+    {
+      year: "2015",
+      title: "Hospitality in Sydney",
+      detail: "Sommelier, leadership and management roles in restaurants",
+    },
+    {
+      year: "2013",
+      title: "Environmental Engineering",
+      detail: "Master of Science degree completed in Poland",
     },
   ],
   highlights: [
@@ -53,5 +55,7 @@ export const kasiaData: MeetKasiaData = {
     "Master of Wine Stage 2 student",
     "Independent Wine Writer",
     "Australia's Best Wine List winner (2024 & 2025)",
+    "Contributor to The Wine Front, Drinks Trade and National Liquor News",
+    "Contributor to Decanter magazine",
   ],
 };
