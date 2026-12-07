@@ -1,8 +1,8 @@
 .button {
-   background-color: blue;
+   background-color: var(--color-accent, #681a2a);
    color: white;
-   padding: 10px 20px;
-   border-radius: 5px;
+   padding: 0.65rem 1.4rem;
+   border-radius: 999px;
    border: none;
    cursor: pointer;
 }

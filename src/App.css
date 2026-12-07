@@ -173,7 +173,7 @@
 
 .btn-add {
   padding: 0.5rem 1rem;
-  background: #6c757d;
+  background: var(--color-primary-light, #6c757d);
   color: white;
   border: none;
   border-radius: 0.35rem;
@@ -182,7 +182,7 @@
 }
 
 .btn-add:hover {
-  background: #5a6268;
+  background: var(--color-accent-tertiary, #5a6268);
 }
 
 .tags-list {
@@ -247,7 +247,7 @@
 
 .btn-secondary {
   padding: 0.75rem 1.5rem;
-  background: #6c757d;
+  background: var(--color-primary-light, #6c757d);
   color: white;
   border: none;
   border-radius: 0.35rem;
@@ -257,7 +257,7 @@
 }
 
 .btn-secondary:hover {
-  background: #5a6268;
+  background: var(--color-accent-tertiary, #5a6268);
 }
 
 .permission-message {
@@ -284,7 +284,7 @@
 }
 
 .grapes-table thead {
-  background: #f8f9fa;
+  background: var(--color-background-light, #f8f9fa);
 }
 
 .grapes-table th,
@@ -296,15 +296,15 @@
 
 .grapes-table th {
   font-weight: 600;
-  color: #495057;
+  color: var(--color-primary-light, #495057);
 }
 
 .grapes-table tbody tr.grapes-row--even {
-  background: #ffffff;
+  background: var(--color-background, #ffffff);
 }
 
 .grapes-table tbody tr.grapes-row--odd {
-  background: #eef2f7;
+  background: var(--color-warm-yellow, #eef2f7);
 }
 
 .grapes-table tbody tr.grapes-row--even:hover,
@@ -624,7 +624,7 @@
 }
 
 .region-tree-country__header:hover {
-  background: #f8f9fa;
+  background: var(--color-background-light, #f8f9fa);
 }
 
 .region-tree-country__toggle {
@@ -703,7 +703,7 @@
 }
 
 .region-tree-node__name {
-  color: #495057;
+  color: var(--color-primary-light, #495057);
   text-decoration: none;
   font-size: 0.95rem;
 }
@@ -746,7 +746,7 @@
 }
 
 .region-detail__path {
-  background: #f8f9fa;
+  background: var(--color-background-light, #f8f9fa);
   border: 1px solid #e9ecef;
   border-radius: 0.5rem;
   padding: 1rem;
@@ -758,7 +758,7 @@
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
-  color: #495057;
+  color: var(--color-primary-light, #495057);
 }
 
 .region-detail__flag {
@@ -786,7 +786,7 @@
 .region-detail__section h2 {
   margin-top: 0;
   margin-bottom: 1rem;
-  color: #495057;
+  color: var(--color-primary-light, #495057);
 }
 
 .region-detail__section ul {

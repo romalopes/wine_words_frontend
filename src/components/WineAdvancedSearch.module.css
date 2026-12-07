@@ -34,7 +34,7 @@
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: #8a5a44;
+  color: var(--color-accent-secondary, #8a5a44);
   margin: 0.5rem 0 0.25rem;
 }
 
@@ -139,8 +139,8 @@
 }
 
 .wideControl :global(.producer-search) input:focus {
-  border-color: #8a5a44;
-  outline: 2px solid #8a5a44;
+  border-color: var(--color-accent-secondary, #8a5a44);
+  outline: 2px solid var(--color-accent-secondary, #8a5a44);
   outline-offset: 1px;
 }
 
@@ -169,7 +169,7 @@
 
 .wideControl :global(.review-list) :global(.review-card):hover {
   background: #f6efe9;
-  border-color: #8a5a44;
+  border-color: var(--color-accent-secondary, #8a5a44);
 }
 
 .miniLabel {
@@ -209,9 +209,9 @@
 
 .input:focus,
 .select:focus {
-  outline: 2px solid #8a5a44;
+  outline: 2px solid var(--color-accent-secondary, #8a5a44);
   outline-offset: 1px;
-  border-color: #8a5a44;
+  border-color: var(--color-accent-secondary, #8a5a44);
 }
 
 /* The arrow between the two date inputs. */
@@ -278,7 +278,7 @@
 }
 
 .tasteActive {
-  color: #8a5a44;
+  color: var(--color-accent-secondary, #8a5a44);
 }
 
 .tasteValue {
@@ -298,7 +298,7 @@
   padding: 0.55rem 1.4rem;
   border: none;
   border-radius: 8px;
-  background: #8a5a44;
+  background: var(--color-accent-secondary, #8a5a44);
   color: #fff;
   font-size: 0.95rem;
   font-weight: 600;
@@ -324,10 +324,10 @@
 
 .toggleBtn {
   padding: 0.45rem 1rem;
-  border: 1px solid #8a5a44;
+  border: 1px solid var(--color-accent-secondary, #8a5a44);
   border-radius: 8px;
   background: #fff;
-  color: #8a5a44;
+  color: var(--color-accent-secondary, #8a5a44);
   font-size: 0.9rem;
   font-weight: 600;
   cursor: pointer;
@@ -338,7 +338,7 @@
 }
 
 .toggleBtnActive {
-  background: #8a5a44;
+  background: var(--color-accent-secondary, #8a5a44);
   color: #fff;
 }
 
@@ -373,7 +373,7 @@
 
 /* The filled section between the two handles */
 .tasteSlider :global(.noUi-connect) {
-  background: #8a5a44;
+  background: var(--color-accent-secondary, #8a5a44);
 }
 
 /* Round thumbs, sized to sit centred on the 4px track.
@@ -389,14 +389,14 @@
   right: -8px;
   top: -5px;
   background: #fff;
-  border: 2px solid #8a5a44;
+  border: 2px solid var(--color-accent-secondary, #8a5a44);
   border-radius: 50%;
   box-shadow: none;
   cursor: grab;
 }
 
 .tasteSlider:global(.noUi-horizontal) :global(.noUi-handle):active {
-  background: #8a5a44;
+  background: var(--color-accent-secondary, #8a5a44);
   cursor: grabbing;
 }
 

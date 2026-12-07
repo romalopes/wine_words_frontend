@@ -66,12 +66,12 @@
 }
 
 .primaryButton {
-  background-color: var(--color-accent, #722f37);
+  background-color: var(--color-accent, var(--color-accent, #722f37));
   color: #ffffff;
 }
 
 .primaryButton:hover {
-  background-color: var(--color-accent-dark, #5a242b);
+  background-color: var(--color-accent-dark, var(--color-accent-dark, #5a242b));
 }
 
 .secondaryButton {
@@ -118,13 +118,13 @@
 }
 
 .tab:focus-visible {
-  outline: 3px solid var(--color-accent, #722f37);
+  outline: 3px solid var(--color-accent, var(--color-accent, #722f37));
   outline-offset: 2px;
 }
 
 .tabActive {
-  background-color: var(--color-accent, #722f37);
-  border-color: var(--color-accent, #722f37);
+  background-color: var(--color-accent, var(--color-accent, #722f37));
+  border-color: var(--color-accent, var(--color-accent, #722f37));
   color: #ffffff;
 }
 
@@ -265,7 +265,7 @@
   aspect-ratio: 1 / 1;
   object-fit: cover;
   border-radius: 50%;
-  border: 3px solid #681a2a;
+  border: 3px solid var(--color-accent, #681a2a);
   margin: 0 auto 1.5rem;
 }
 
@@ -290,27 +290,27 @@
 }
 
 .timelineLine {
-  stroke: #766963;
+  stroke: var(--color-primary-light, #766963);
 }
 
 .timelineDot {
-  fill: #681a2a;
+  fill: var(--color-accent, #681a2a);
 }
 
 .timelineYear {
-  fill: #681a2a;
+  fill: var(--color-accent, #681a2a);
   font-size: 14px;
   font-weight: 700;
 }
 
 .timelineTitle {
-  fill: #241b19;
+  fill: var(--color-primary, #241b19);
   font-size: 15px;
   font-weight: 600;
 }
 
 .timelineDetail {
-  fill: #5d514b;
+  fill: var(--color-muted-dark, #5d514b);
   font-size: 12.5px;
 }
 
@@ -339,12 +339,12 @@
 }
 
 .flowNodeFinal {
-  fill: #681a2a;
-  stroke: #681a2a;
+  fill: var(--color-accent, #681a2a);
+  stroke: var(--color-accent, #681a2a);
 }
 
 .flowText {
-  fill: #241b19;
+  fill: var(--color-primary, #241b19);
   font-size: 12px;
   font-weight: 600;
 }
@@ -354,11 +354,11 @@
 }
 
 .flowArrowLine {
-  stroke: #766963;
+  stroke: var(--color-primary-light, #766963);
 }
 
 .flowArrowHead {
-  fill: #766963;
+  fill: var(--color-primary-light, #766963);
 }
 
 .flowNote {

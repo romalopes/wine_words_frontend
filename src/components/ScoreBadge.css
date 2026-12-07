@@ -178,9 +178,9 @@
 .score-badge--gold {
   background: radial-gradient(
     circle at 30% 30%,
-    #fff8e1 0%,
-    #d4af37 55%,
-    #9a7d1a 100%
+    var(--color-warm-white, #fff8e1) 0%,
+    var(--color-warm-gold, #d4af37) 55%,
+    var(--color-primary-light, #9a7d1a) 100%
   );
   color: #1a1405;
 }
@@ -192,9 +192,9 @@
 .score-badge--silver {
   background: radial-gradient(
     circle at 30% 30%,
-    #ffffff 0%,
-    #c0c0c0 50%,
-    #8a8a8a 100%
+    var(--color-background, #ffffff) 0%,
+    var(--color-primary-light, #c0c0c0) 50%,
+    var(--color-primary-light, #8a8a8a) 100%
   );
   color: #2d2d2d;
 }
@@ -206,9 +206,9 @@
 .score-badge--bronze {
   background: radial-gradient(
     circle at 30% 30%,
-    #ffe8d0 0%,
-    #cd7f32 55%,
-    #8b5a2b 100%
+    var(--color-warm-yellow, #ffe8d0) 0%,
+    var(--color-primary, #cd7f32) 55%,
+    var(--color-accent, #8b5a2b) 100%
   );
   color: #1d1005;
 }
@@ -220,9 +220,9 @@
 .score-badge--none {
   background: radial-gradient(
     circle at 30% 30%,
-    #fefcfb 0%,
-    #fdf5f3 55%,
-    #fcebe7 100%
+    var(--color-warm-white, #fefcfb) 0%,
+    var(--color-warm-yellow, #fdf5f3) 55%,
+    var(--color-badge-none, #fcebe7) 100%
   );
   color: #5a4a45;
 }

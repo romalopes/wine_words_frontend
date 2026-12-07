@@ -6,7 +6,7 @@
 }
 
 .hero {
-  background: linear-gradient(135deg, #4a1020, #27615e);
+  background: linear-gradient(135deg, var(--color-accent-secondary, #4a1020), #27615e);
   color: white;
   border-radius: 16px;
   padding: 2rem;
@@ -23,8 +23,8 @@
 }
 
 .card {
-  background: #fffaf4;
-  border: 1px solid #e4d9cd;
+  background: var(--color-card-background, #fffaf4);
+  border: 1px solid var(--color-card-border, #e4d9cd);
   border-radius: 12px;
   padding: 1.5rem;
 }
@@ -223,7 +223,7 @@
 
 .tab {
   border: 1px solid #d7c8bb;
-  background: #fffaf4;
+  background: var(--color-card-background, #fffaf4);
   color: #4f4440;
   border-radius: 999px;
   padding: 0.45rem 0.9rem;
@@ -251,8 +251,8 @@
 
 .tableWrapper {
   overflow-x: auto;
-  background: #fffaf4;
-  border: 1px solid #e4d9cd;
+  background: var(--color-card-background, #fffaf4);
+  border: 1px solid var(--color-card-border, #e4d9cd);
   border-radius: 12px;
 }
 
@@ -282,7 +282,7 @@
 }
 
 .subjectLink {
-  color: #4a1020;
+  color: var(--color-accent-secondary, #4a1020);
 }
 
 .statusBadge {
@@ -330,7 +330,7 @@
 
 .detailMeta div {
   background: white;
-  border: 1px solid #e4d9cd;
+  border: 1px solid var(--color-card-border, #e4d9cd);
   border-radius: 8px;
   padding: 0.65rem 0.75rem;
 }
@@ -351,7 +351,7 @@
 
 .messageBody {
   background: white;
-  border: 1px solid #e4d9cd;
+  border: 1px solid var(--color-card-border, #e4d9cd);
   border-radius: 8px;
   padding: 1rem;
   margin: 1rem 0 0;

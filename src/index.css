@@ -1,19 +1,56 @@
 :root {
-  color: #241b19;
-  background: #f7f3ec;
-  font-family:
-    Inter,
-    ui-sans-serif,
-    system-ui,
-    -apple-system,
-    BlinkMacSystemFont,
-    "Segoe UI",
-    sans-serif;
-  font-synthesis: none;
-  line-height: 1.5;
-  text-rendering: optimizeLegibility;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+  /* Primary colour palette -- inspired by wine parchment and deep reds */
+  --color-background: var(--color-card-background, #fffaf4);
+  --color-background-light: #fcfcfd;
+  --color-primary: #241b19;
+  --color-primary-light: #6b5a4d;
+  --color-primary-muted: #877971;
+  --color-accent: #681a2a;
+  --color-accent-secondary: #3e1520;
+  --color-accent-tertiary: #27615e;
+
+  /* Warm/neutral palette */
+  --color-warm-white: #fafafa;
+  --color-warm-yellow: #f5f5f5;
+  --color-warm-orange: #f8f9fa;
+  --color-warm-gold: #d4af37;
+
+  /* Status colours -- consistent across the app */
+  --color-success: #175c36;
+  --color-success-light: #dff3e6;
+  --color-warning: #704b0a;
+  --color-warning-light: #fff1ce;
+  --color-error: #8a2238;
+  --color-error-light: #fff0f0;
+
+  /* Muted/placeholder colours */
+  --color-muted: #5d554d;
+  --color-muted-dark: #4f4440;
+
+  /* Border colours */
+  --color-border: #e4d9cd;
+  --color-border-light: #d8c8c0;
+  --color-divider: #e9ddd1;
+
+  /* Semantic badge colours */
+  --color-badge-published: #27615e;
+  --color-badge-draft: #704b0a;
+  --color-badge-bronze: #8b5a2b;
+  --color-badge-gold: #d4af37;
+  --color-badge-silver: #c0c0c0;
+  --color-badge-none: #fcebe7;
+
+  /* Analytics KPI colours */
+  --color-kpi-good: #175c36;
+  --color-kpi-warning: #7a4a0a;
+  --color-kpi-danger: #8a2238;
+  --color-kpi-primary: #241b19;
+
+  /* Card styling */
+  --color-card-border: #e4d9cd;
+
+  /* RGB values for rgba functions */
+  --color-primary-rgb: 36, 27, 25;
 }
 
 * {
@@ -222,7 +259,7 @@ textarea {
   background: rgba(255, 248, 242, 0.92);
   border: 1px solid rgba(255, 255, 255, 0.4);
   border-radius: 8px;
-  color: #241b19;
+  color: var(--color-primary, #241b19);
   padding: 22px;
 }
 
@@ -257,7 +294,7 @@ textarea {
 }
 
 .wine-panel {
-  background: #fffaf4;
+  background: var(--color-card-background, #fffaf4);
   border: 1px solid #e4d9cd;
   border-radius: 8px;
   box-shadow: 0 18px 44px rgba(54, 36, 28, 0.08);
@@ -480,7 +517,7 @@ textarea {
 }
 
 .quiz-hero {
-  background: #fffaf4;
+  background: var(--color-card-background, #fffaf4);
   border: 1px solid #e4d9cd;
   border-radius: 8px;
   margin-bottom: 24px;
@@ -559,7 +596,7 @@ textarea {
     calc(100% - 18px) 52% / 8px 8px no-repeat;
   border: 1px solid #d7c8bb;
   border-radius: 8px;
-  color: #241b19;
+  color: var(--color-primary, #241b19);
   font: inherit;
   min-height: 48px;
   padding: 10px 38px 10px 14px;
@@ -583,7 +620,7 @@ textarea {
   background: #fff;
   border: 1px solid #d7c8bb;
   border-radius: 8px;
-  color: #241b19;
+  color: var(--color-primary, #241b19);
   font: inherit;
   min-height: 48px;
   padding: 10px 14px;
@@ -613,7 +650,7 @@ textarea {
 .wine-test__search-item {
   background: transparent;
   border: 0;
-  color: #241b19;
+  color: var(--color-primary, #241b19);
   cursor: pointer;
   display: block;
   padding: 10px 14px;
@@ -756,7 +793,7 @@ textarea {
 }
 
 .about-page section {
-  background: #fffaf4;
+  background: var(--color-card-background, #fffaf4);
   border: 1px solid #e4d9cd;
   border-radius: 8px;
   max-width: 780px;
@@ -994,7 +1031,7 @@ textarea {
 }
 
 .site-header__user-name {
-  color: #241b19;
+  color: var(--color-primary, #241b19);
   font-weight: 700;
 }
 
@@ -1121,7 +1158,7 @@ textarea {
 }
 
 .auth-card {
-  background: #fffaf4;
+  background: var(--color-card-background, #fffaf4);
   border: 1px solid #e4d9cd;
   border-radius: 8px;
   box-shadow: 0 18px 44px rgba(54, 36, 28, 0.08);
@@ -1166,7 +1203,7 @@ textarea {
   background: #fff;
   border: 1px solid #d7c8bb;
   border-radius: 8px;
-  color: #241b19;
+  color: var(--color-primary, #241b19);
   min-height: 46px;
   padding: 10px 14px;
   transition:
@@ -1308,7 +1345,7 @@ textarea {
   background: #fff;
   border: 1px solid #d7c8bb;
   border-radius: 8px;
-  color: #241b19;
+  color: var(--color-primary, #241b19);
   cursor: pointer;
   display: inline-flex;
   flex: 1;
@@ -1355,11 +1392,11 @@ textarea {
 }
 
 .auth-card__social-btn--github:hover:not(:disabled) {
-  border-color: #241b19;
+  border-color: var(--color-primary, #241b19);
 }
 
 .auth-card__social-btn--apple:hover:not(:disabled) {
-  border-color: #241b19;
+  border-color: var(--color-primary, #241b19);
 }
 
 .auth-card__social-btn--microsoft:hover:not(:disabled) {
@@ -1482,7 +1519,7 @@ textarea {
   font-size: clamp(2.1rem, 5vw, 3.2rem);
   line-height: 1.05;
   margin: 0;
-  color: #241b19;
+  color: var(--color-primary, #241b19);
 }
 
 .page-hero__description {
@@ -1573,7 +1610,7 @@ textarea {
 }
 
 .wine-management__empty {
-  background: #fffaf4;
+  background: var(--color-card-background, #fffaf4);
   border: 1px solid #e4d9cd;
   border-radius: 8px;
   padding: 48px 28px;
@@ -1599,7 +1636,7 @@ textarea {
 }
 
 .wine-management__card {
-  background: #fffaf4;
+  background: var(--color-card-background, #fffaf4);
   border: 1px solid #e4d9cd;
   border-radius: 8px;
   box-shadow: 0 6px 18px rgba(54, 36, 28, 0.06);
@@ -1840,7 +1877,7 @@ textarea {
 }
 
 .wine-detail__spec {
-  background: #fffaf4;
+  background: var(--color-card-background, #fffaf4);
   border: 1px solid #e4d9cd;
   border-radius: 8px;
   display: flex;
@@ -1859,7 +1896,7 @@ textarea {
 }
 
 .wine-detail__spec-value {
-  color: #241b19;
+  color: var(--color-primary, #241b19);
   font-size: 1.1rem;
   font-weight: 700;
 }
@@ -1926,7 +1963,7 @@ textarea {
 }
 
 .wine-detail__vintage {
-  background: #fffaf4;
+  background: var(--color-card-background, #fffaf4);
   border: 1px solid #e4d9cd;
   border-radius: 8px;
   padding: 16px;
@@ -2416,7 +2453,7 @@ textarea {
 
 .following-page__row {
   align-items: center;
-  background: #fffaf4;
+  background: var(--color-card-background, #fffaf4);
   border: 1px solid #e4d9cd;
   border-radius: 12px;
   box-shadow: 0 6px 18px rgba(54, 36, 28, 0.05);
@@ -2508,7 +2545,7 @@ a.following-page__label:hover {
 }
 
 .following-page__empty {
-  background: #fffaf4;
+  background: var(--color-card-background, #fffaf4);
   border: 1px solid #e4d9cd;
   border-radius: 14px;
   padding: clamp(28px, 6vw, 54px);
@@ -2587,7 +2624,7 @@ a.following-page__label:hover {
 
 /* --- Follow-notification preferences (issue #192 phase 8) ----------------- */
 .following-page__prefs {
-  background: #fffaf4;
+  background: var(--color-card-background, #fffaf4);
   border: 1px solid #e4d9cd;
   border-radius: 12px;
   box-shadow: 0 6px 18px rgba(54, 36, 28, 0.05);
@@ -2703,7 +2740,7 @@ a.following-page__label:hover {
 }
 
 .review-form {
-  background: #fffaf4;
+  background: var(--color-card-background, #fffaf4);
   border: 1px solid #e4d9cd;
   border-radius: 8px;
   display: grid;
@@ -2800,7 +2837,7 @@ a.following-page__label:hover {
   background: #fff;
   border: 1px solid #d7c8bb;
   border-radius: 6px;
-  color: #241b19;
+  color: var(--color-primary, #241b19);
   font: inherit;
   padding: 10px 12px;
   resize: vertical;
@@ -2945,7 +2982,7 @@ a.following-page__label:hover {
   white-space: nowrap;
 }
 .article-project-form {
-  background: #fffaf4;
+  background: var(--color-card-background, #fffaf4);
   border: 1px solid #e4d9cd;
   border-radius: 12px;
   box-shadow: 0 18px 44px rgba(54, 36, 28, 0.08);
@@ -3008,7 +3045,7 @@ a.following-page__label:hover {
   background: #fff;
   border: 1px solid #d7c8bb;
   border-radius: 7px;
-  color: #241b19;
+  color: var(--color-primary, #241b19);
   min-height: 42px;
   padding: 9px 11px;
   width: 100%;
@@ -3113,7 +3150,7 @@ a.following-page__label:hover {
 }
 .article-project-form__notice {
   align-items: center;
-  background: #fffaf4;
+  background: var(--color-card-background, #fffaf4);
   border: 1px solid #e4d9cd;
   border-radius: 8px;
   display: flex;
@@ -3265,7 +3302,7 @@ a.following-page__label:hover {
   margin-bottom: 22px;
 }
 .article-project-detail__stat {
-  background: #fffaf4;
+  background: var(--color-card-background, #fffaf4);
   border: 1px solid #e4d9cd;
   border-radius: 8px;
   display: grid;
@@ -3280,7 +3317,7 @@ a.following-page__label:hover {
   text-transform: uppercase;
 }
 .article-project-detail__stat-value {
-  color: #241b19;
+  color: var(--color-primary, #241b19);
   font-size: 1.05rem;
   overflow-wrap: anywhere;
 }
@@ -3314,7 +3351,7 @@ a.following-page__label:hover {
   margin-bottom: 18px;
 }
 .article-project-detail__panel {
-  background: #fffaf4;
+  background: var(--color-card-background, #fffaf4);
   border: 1px solid #e4d9cd;
   border-radius: 10px;
   box-shadow: 0 8px 22px rgba(54, 36, 28, 0.05);
@@ -3372,7 +3409,7 @@ a.following-page__label:hover {
   text-transform: uppercase;
 }
 .article-project-detail__meta dd {
-  color: #241b19;
+  color: var(--color-primary, #241b19);
   font-size: 0.92rem;
   margin: 0;
 }
@@ -3450,7 +3487,7 @@ a.following-page__label:hover {
   text-decoration: underline;
 }
 .article-project-detail__card-head strong {
-  color: #241b19;
+  color: var(--color-primary, #241b19);
 }
 .article-project-detail__chip {
   background: rgba(39, 97, 94, 0.1);
@@ -3492,7 +3529,7 @@ a.following-page__label:hover {
 }
 .article-project-detail__notebook h4,
 .article-project-detail__cards h3 {
-  color: #241b19;
+  color: var(--color-primary, #241b19);
   margin: 0;
 }
 .article-project-detail__cards h3 {
@@ -3528,7 +3565,7 @@ a.following-page__label:hover {
 .article-project-detail .btn-link {
   align-items: center;
   appearance: none;
-  background: #fffaf4;
+  background: var(--color-card-background, #fffaf4);
   border: 1px solid #27615e;
   border-radius: 6px;
   color: #27615e;
@@ -3599,7 +3636,7 @@ a.following-page__label:hover {
 }
 
 .wine-form {
-  background: #fffaf4;
+  background: var(--color-card-background, #fffaf4);
   border: 1px solid #e4d9cd;
   border-radius: 8px;
   box-shadow: 0 18px 44px rgba(54, 36, 28, 0.08);
@@ -3706,7 +3743,7 @@ a.following-page__label:hover {
   background: transparent;
   border: 0;
   border-bottom: 1px solid #eee4da;
-  color: #241b19;
+  color: var(--color-primary, #241b19);
   display: flex;
   justify-content: space-between;
   padding: 10px 14px;
@@ -3905,7 +3942,7 @@ a.following-page__label:hover {
   background: #fff;
   border: 1px solid #d7c8bb;
   border-radius: 8px;
-  color: #241b19;
+  color: var(--color-primary, #241b19);
   flex: 1;
   font: inherit;
   min-height: 52px;
@@ -3964,7 +4001,7 @@ a.following-page__label:hover {
 }
 
 .wine-search__region-chip {
-  background: #fffaf4;
+  background: var(--color-card-background, #fffaf4);
   border: 1px solid #e4d9cd;
   border-radius: 999px;
   color: #27615e;
@@ -4200,7 +4237,7 @@ a.following-page__label:hover {
 }
 
 .dashboard__stat-card {
-  background: #fffaf4;
+  background: var(--color-card-background, #fffaf4);
   border: 1px solid #e4d9cd;
   border-radius: 8px;
   box-shadow: 0 6px 18px rgba(54, 36, 28, 0.06);
@@ -5422,7 +5459,7 @@ a.following-page__label:hover {
 
 .pwa-prompt {
   align-items: center;
-  background: #fffaf4;
+  background: var(--color-card-background, #fffaf4);
   border: 1px solid #d7c8bb;
   border-radius: 12px;
   bottom: max(16px, env(safe-area-inset-bottom));
@@ -6132,7 +6169,7 @@ a.following-page__label:hover {
 
 /* Secondary — the everyday action: outlined and calm. */
 .wine-btn--secondary {
-  background: #fffaf4;
+  background: var(--color-card-background, #fffaf4);
   border-color: #d7c8bb;
   color: #4f4440;
 }
@@ -6853,7 +6890,7 @@ a.admin-user-card:hover {
   min-height: 120px;
   padding: 1.5rem;
   color: #766963;
-  background: #fffaf4;
+  background: var(--color-card-background, #fffaf4);
   border: 1px dashed #d9c9bf;
   border-radius: 10px;
   text-align: left;
@@ -7286,7 +7323,7 @@ a.admin-user-card:hover {
   background: #fdfbf8;
   border: 1px solid #d7c8bb;
   border-radius: 6px;
-  color: #241b19;
+  color: var(--color-primary, #241b19);
   display: block;
   font-size: 0.92rem;
   line-height: 1.55;
@@ -7434,7 +7471,7 @@ a.admin-user-card:hover {
 }
 
 .comment__body {
-  color: #241b19;
+  color: var(--color-primary, #241b19);
   font-size: 0.92rem;
   line-height: 1.6;
   margin: 10px 0 0;
@@ -7927,7 +7964,7 @@ a.admin-user-card:hover {
 }
 
 .article-page__title {
-  color: #241b19;
+  color: var(--color-primary, #241b19);
   font-family: Georgia, "Times New Roman", serif;
   font-size: clamp(2.2rem, 5.5vw, 3.5rem);
   font-weight: 700;
@@ -8032,7 +8069,7 @@ a.admin-user-card:hover {
 }
 
 .article-page__chip {
-  background: #fffaf4;
+  background: var(--color-card-background, #fffaf4);
   border: 1px solid #d7c8bb;
   border-radius: 999px;
   color: #5d514b;
@@ -8109,7 +8146,7 @@ a.admin-user-card:hover {
 }
 
 .article-page__body > p:first-child {
-  color: #241b19;
+  color: var(--color-primary, #241b19);
   font-size: 1.12rem;
 }
 
@@ -8127,7 +8164,7 @@ a.admin-user-card:hover {
 .article-page__body h2,
 .article-page__body h3,
 .article-page__body h4 {
-  color: #241b19;
+  color: var(--color-primary, #241b19);
   font-family: Georgia, "Times New Roman", serif;
   line-height: 1.2;
   margin: 1.8em 0 0.6em;
@@ -8191,7 +8228,7 @@ a.admin-user-card:hover {
 }
 
 .article-page__body strong {
-  color: #241b19;
+  color: var(--color-primary, #241b19);
 }
 
 /* Linked-entity lists (wines & vintages, producers) as card rows. */
@@ -8205,7 +8242,7 @@ a.admin-user-card:hover {
 }
 
 .article-page__link-list li {
-  background: #fffaf4;
+  background: var(--color-card-background, #fffaf4);
   border: 1px solid #e4d9cd;
   border-radius: 8px;
   padding: 0.65rem 0.9rem;
@@ -8248,7 +8285,7 @@ a.admin-user-card:hover {
 }
 
 .review-page__fact {
-  background: #fffaf4;
+  background: var(--color-card-background, #fffaf4);
   border: 1px solid #e4d9cd;
   border-radius: 999px;
   color: #5d514b;
@@ -8596,7 +8633,7 @@ a.admin-user-card:hover {
 .wine-profile-detail__section,
 .wine-profile-detail__origins,
 .wine-profile-detail__serving {
-  background: #fffaf4;
+  background: var(--color-card-background, #fffaf4);
   border: 1px solid #e4d9cd;
   border-radius: 14px;
 }
@@ -8741,7 +8778,7 @@ a.admin-user-card:hover {
 }
 .reference-detail__card,
 .reference-detail__sidebar {
-  background: #fffaf4;
+  background: var(--color-card-background, #fffaf4);
   border: 1px solid #e4d9cd;
   border-radius: 14px;
 }
@@ -8849,7 +8886,7 @@ a.admin-user-card:hover {
 }
 .wine-detail-page__card,
 .wine-detail-page__origins {
-  background: #fffaf4;
+  background: var(--color-card-background, #fffaf4);
   border: 1px solid #e4d9cd;
   border-radius: 14px;
 }
@@ -8912,7 +8949,7 @@ a.admin-user-card:hover {
   text-decoration: none;
 }
 .wine-detail-page__vintages-section {
-  background: #fffaf4;
+  background: var(--color-card-background, #fffaf4);
   border: 1px solid #e4d9cd;
   border-radius: 14px;
   margin-top: 24px;
@@ -9062,7 +9099,7 @@ a.admin-user-card:hover {
 .more-menu__backdrop {
   position: absolute;
   inset: 0;
-  background: rgba(36, 27, 25, 0.45);
+  background: var(--color-primary-rgb, rgba(36, 27, 25, 0.45));
 }
 
 .more-menu__sheet {
@@ -9071,10 +9108,10 @@ a.admin-user-card:hover {
   max-width: 560px;
   max-height: 80vh;
   overflow-y: auto;
-  background: #fffaf4;
+  background: var(--color-card-background, #fffaf4);
   border-radius: 16px 16px 0 0;
   padding: 16px 18px calc(20px + env(safe-area-inset-bottom, 0px));
-  box-shadow: 0 -8px 30px rgba(36, 27, 25, 0.25);
+  box-shadow: var(--color-primary-rgb, rgba(36, 27, 25, 0.25));
 }
 
 .more-menu__header {
@@ -9087,7 +9124,7 @@ a.admin-user-card:hover {
 .more-menu__title {
   margin: 0;
   font-size: 1.1rem;
-  color: #241b19;
+  color: var(--color-primary, #241b19);
 }
 
 .more-menu__close {
@@ -9124,7 +9161,7 @@ a.admin-user-card:hover {
   display: block;
   padding: 12px 10px;
   border-radius: 10px;
-  color: #241b19;
+  color: var(--color-primary, #241b19);
   text-decoration: none;
   min-height: 44px;
 }
