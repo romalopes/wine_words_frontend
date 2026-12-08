@@ -63101,8 +63101,7 @@ function Yee() {
                         .replace(/\b\w/g, (re) => re.toUpperCase()),
                     }
                   : void 0,
-                intro:
-                  "Explore this producer’s place in the wine world and its associated regions, grapes, and wines.",
+                intro: "",
                 media: a.logo_url
                   ? r.jsx("img", { src: a.logo_url, alt: `${a.name} logo` })
                   : void 0,

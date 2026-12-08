@@ -29,7 +29,8 @@ function ProducerDetail() {
   // managers of this producer also get the edit affordances (issue #191); the
   // API's `can_edit` is authoritative, the role check only covers the window
   // before the producer payload arrives.
-  const canManageProducers = canManageWinesRole(user) || producer?.can_edit === true;
+  const canManageProducers =
+    canManageWinesRole(user) || producer?.can_edit === true;
   const canDeleteProducer = canDeleteProducers(user);
   const canManageMemberships = canManageProducerMembership(user);
   const [loading, setLoading] = useState(true);
@@ -230,7 +231,7 @@ function ProducerDetail() {
               }
             : undefined
         }
-        intro="Explore this producer’s place in the wine world and its associated regions, grapes, and wines."
+        intro=""
         media={
           producer.logo_url ? (
             <img src={producer.logo_url} alt={`${producer.name} logo`} />
@@ -275,7 +276,10 @@ function ProducerDetail() {
           ) : undefined
         }
       >
-        <FollowButton kind="Producer" identifier={producer.slug || producer.id} />
+        <FollowButton
+          kind="Producer"
+          identifier={producer.slug || producer.id}
+        />
       </DetailHero>
 
       {Array.isArray(producer.images) && producer.images.length > 0 && (
@@ -458,7 +462,9 @@ function ProducerDetail() {
                 ))}
               </div>
             ) : (
-              <p className="wine-profile-detail__empty">No grapes linked yet.</p>
+              <p className="wine-profile-detail__empty">
+                No grapes linked yet.
+              </p>
             )}
             {canManageProducers && grapesEditorOpen && (
               <div className="review-form__field">
@@ -486,7 +492,7 @@ function ProducerDetail() {
             />
           )}
 
-      {/* {canManageProducers && (
+          {/* {canManageProducers && (
         <div className="wine-detail__section">
           <h2>Link a Wine</h2>
           <div className="review-form__field">
@@ -562,7 +568,7 @@ function ProducerDetail() {
         </div>
       )} */}
 
-      {/* {Array.isArray(producer.wines) &&
+          {/* {Array.isArray(producer.wines) &&
         producer.wines.length > 0 &&
         (() => {
           const categoryMap = new Map();
@@ -763,7 +769,9 @@ function ProducerDetail() {
               <div>
                 <dt>Regions</dt>
                 <dd>
-                  {Array.isArray(producer.regions) ? producer.regions.length : 0}
+                  {Array.isArray(producer.regions)
+                    ? producer.regions.length
+                    : 0}
                 </dd>
               </div>
               <div>
