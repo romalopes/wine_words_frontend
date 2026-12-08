@@ -168,7 +168,6 @@
   opacity: 0.9;
 }
 
-
 /* ==========================================================================
    Medal colour variants
    Each uses a radial gradient ring that simulates a metallic edge.
@@ -193,8 +192,8 @@
   background: radial-gradient(
     circle at 30% 30%,
     var(--color-background, #ffffff) 0%,
-    var(--color-primary-light, #c0c0c0) 50%,
-    var(--color-primary-light, #8a8a8a) 100%
+    var(--color-primary-light, var(--color-primary-light, #e0e0e0)) 100%,
+    var(--color-primary-light, var(--color-primary-light, #a0a0a0)) 100%
   );
   color: #2d2d2d;
 }
@@ -202,15 +201,15 @@
   color: #4a4a4a;
 }
 
-/* --- Bronze --- */
+/* --- Bronze (using hex #CE8946) --- */
 .score-badge--bronze {
   background: radial-gradient(
     circle at 30% 30%,
-    var(--color-warm-yellow, #ffe8d0) 0%,
-    var(--color-primary, #cd7f32) 55%,
-    var(--color-accent, #8b5a2b) 100%
+    #CE8946 0%,
+    #B8773C 55%,
+    #A05200 100%
   );
-  color: #1d1005;
+  color: #1a1405;
 }
 .score-badge--bronze.score-badge--draft {
   color: #4a2a10;
