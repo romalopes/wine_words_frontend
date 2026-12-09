@@ -54,6 +54,8 @@ import Notifications from "./Notifications";
 import Following from "./Following";
 import VerifyEmail from "./VerifyEmail";
 import AcceptInvitation from "./AcceptInvitation";
+import NewsletterConfirm from "./NewsletterConfirm";
+import NewsletterUnsubscribe from "./NewsletterUnsubscribe";
 import ArticleProjects from "./ArticleProjects";
 import ArticleProjectDetail from "./ArticleProjectDetail";
 import ArticleProjectForm from "./ArticleProjectForm";
@@ -85,6 +87,9 @@ function AppRoutes() {
         <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/verify-email" element={<VerifyEmail />} />
         <Route path="/accept-invitation" element={<AcceptInvitation />} />
+        {/* Newsletter routes (IDENTITY_217) */}
+        <Route path="/newsletter/confirm" element={<NewsletterConfirm />} />
+        <Route path="/newsletter/unsubscribe" element={<NewsletterUnsubscribe />} />
         <Route
           element={<Navigate replace to="/reviews" />}
           path="/my-reviews"

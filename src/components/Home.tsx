@@ -10,6 +10,7 @@ import { useIsMobile } from "../hooks/useIsMobile";
 import { useOnlineStatus } from "../hooks/useOnlineStatus";
 import { isOfflineEnabled } from "../constants/featureFlags";
 import { cacheFinderResult, listRecentFinderResults } from "../offline";
+import { NewsletterSignup } from "./NewsletterSignup";
 
 /** "All" disables the colour filter, so it sits alongside the real colours. */
 type ColorFilter = WineColor | "All";
@@ -235,6 +236,16 @@ function Home() {
             ))}
           </div>
         </section>
+      </section>
+
+      <section className="wine-newsletter-section" aria-labelledby="newsletter-title">
+        <div className="wine-newsletter">
+          <h2 id="newsletter-title" className="wine-newsletter__title">Stay Updated with Wine Words</h2>
+          <p className="wine-newsletter__description">
+            Get the latest wine articles, reviews, and insights delivered to your inbox.
+          </p>
+          <NewsletterSignup variant="inline" />
+        </div>
       </section>
     </main>
   );

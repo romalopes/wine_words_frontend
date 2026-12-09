@@ -49,6 +49,7 @@ import {
 } from "./adminApi";
 import { createTradeApi } from "./tradeApi";
 import { createContactApi } from "./contactApi";
+import { createNewsletterApi } from "./newsletterApi";
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL; //|| "http://localhost:3000/api/v1").replace(/\/+$/, "");
 
@@ -224,5 +225,8 @@ export const tradeApi = createTradeApi(request);
 
 // Public Contact form + Editor/Admin inbox (IDENTITY_209).
 export const contactApi = createContactApi(request);
+
+// Newsletter (IDENTITY_217).
+export const newsletterApi = createNewsletterApi(request);
 
 export { API_BASE_URL };
