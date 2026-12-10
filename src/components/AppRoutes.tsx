@@ -56,6 +56,7 @@ import VerifyEmail from "./VerifyEmail";
 import AcceptInvitation from "./AcceptInvitation";
 import NewsletterConfirm from "./NewsletterConfirm";
 import NewsletterUnsubscribe from "./NewsletterUnsubscribe";
+import NewsletterAdmin from "./NewsletterAdmin";
 import ArticleProjects from "./ArticleProjects";
 import ArticleProjectDetail from "./ArticleProjectDetail";
 import ArticleProjectForm from "./ArticleProjectForm";
@@ -145,6 +146,7 @@ function AppRoutes() {
         <Route element={<WineProfileDetail />} path="/wine-profiles/:slug" />
         <Route element={<WineProfileForm />} path="/wine-profiles/:slug/edit" />
         <Route element={<ApiHealth />} path="/admin/api-health" />
+        <Route element={<NewsletterAdmin />} path="/admin/newsletter" />
         <Route element={<Subscribe />} path="/subscribe" />
         <Route element={<SubscriptionAdmin />} path="/subscriptions" />
         <Route element={<Logs />} path="/admin/logs" />

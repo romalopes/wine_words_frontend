@@ -625,6 +625,15 @@ function Header() {
                   Subscriptions
                 </NavLink>
                 <NavLink
+                  to="/admin/newsletter"
+                  onClick={() => {
+                    setAdminOpen(false);
+                    handleCloseMenu();
+                  }}
+                >
+                  Newsletter
+                </NavLink>
+                <NavLink
                   to="/admin/logs"
                   onClick={() => {
                     setAdminOpen(false);
