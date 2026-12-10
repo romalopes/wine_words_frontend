@@ -24,6 +24,7 @@ import type {
   PersonalAddressField,
 } from "../types/personalInformation";
 import { EMPTY_PERSONAL_INFORMATION } from "../types/personalInformation";
+import { NewsletterSettings } from "./NewsletterSettings";
 
 /** Coerce a nullable API field to a string the controlled input can hold. */
 function str(v: unknown): string {
@@ -548,6 +549,9 @@ export default function AccountSettings() {
               )}
             </div>
           </section>
+
+          {/* Newsletter Settings section */}
+          <NewsletterSettings />
         </div>
       )}
     </main>

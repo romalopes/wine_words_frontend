@@ -87,6 +87,7 @@ export interface SignUpPayload {
   first_name: string
   last_name: string
   turnstile_token?: string | undefined
+  newsletter_consent?: boolean
 }
 
 export interface ForgotPasswordPayload {

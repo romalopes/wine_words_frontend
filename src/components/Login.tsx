@@ -31,6 +31,7 @@ interface LoginForm {
   password_confirmation: string;
   first_name: string;
   last_name: string;
+  newsletter_consent: boolean;
 }
 
 const initialForm: LoginForm = {
@@ -39,6 +40,7 @@ const initialForm: LoginForm = {
   password_confirmation: "",
   first_name: "",
   last_name: "",
+  newsletter_consent: false,
 };
 
 /**
@@ -243,6 +245,7 @@ function Login() {
           first_name: first_name.trim(),
           last_name: last_name.trim(),
           turnstile_token: turnstileToken ?? undefined,
+          newsletter_consent: form.newsletter_consent,
         });
         // Email verification required: the account exists but has no session.
         // Show the "check your inbox" banner with the verification deadline.
@@ -525,6 +528,24 @@ function Login() {
                       type="password"
                       value={form.password_confirmation}
                     />
+                  </label>
+                ) : null}
+
+                {/* Newsletter consent checkbox (signup only) */}
+                {isSignUp ? (
+                  <label className="auth-form__field auth-form__field--checkbox">
+                    <input
+                      type="checkbox"
+                      name="newsletter_consent"
+                      checked={form.newsletter_consent}
+                      onChange={(e) => updateField("newsletter_consent")(e)}
+                    />
+                    <span className="auth-form__checkbox-label">
+                      Subscribe to the Wine Words newsletter. Receive wine articles, reviews and occasional updates by email. You can unsubscribe at any time.
+                      <a href="/privacy" target="_blank" rel="noopener noreferrer" className="text-link">
+                        &nbsp;Privacy Policy
+                      </a>
+                    </span>
                   </label>
                 ) : null}
 
