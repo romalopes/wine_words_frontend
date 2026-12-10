@@ -1,4 +1,5 @@
 import type { ApiRequester } from "./apiClient";
+import { buildQuery } from "./apiClient";
 import type { 
   GenericResponse, 
   SubscriptionStatusResponse, 
@@ -20,25 +21,30 @@ export function createNewsletterApi(request: ApiRequester): NewsletterApi {
     subscribe(payload: SubscribePayload): Promise<GenericResponse> {
       return request<GenericResponse>("/newsletter/subscriptions", {
         method: "POST",
-        body: { 
+        body: {
           email: payload.email,
-          turnstile_token: payload.turnstile_token,
+          ...(payload.turnstile_token
+            ? { turnstile_token: payload.turnstile_token }
+            : {}),
         },
       });
     },
 
     confirm(payload: ConfirmPayload): Promise<GenericResponse> {
-      return request<GenericResponse>("/newsletter/confirm", {
-        method: "GET",
-        body: undefined,
-        // Token passed as query param - handled by the request function
-      });
+      // Append the token as a query param so the confirmation API receives it.
+      // `buildQuery` omits empty values, so a missing token produces no query string.
+      return request<GenericResponse>(
+        `/newsletter/confirm${buildQuery({ token: payload.token })}`,
+        { method: "GET" }
+      );
     },
 
     unsubscribe(payload: UnsubscribePayload): Promise<GenericResponse> {
       return request<GenericResponse>("/newsletter/unsubscribe", {
         method: "POST",
-        body: { token: payload.token },
+        body: {
+          ...(payload.token ? { token: payload.token } : {}),
+        },
         auth: !payload.token, // Authenticated if no token provided
       });
     },

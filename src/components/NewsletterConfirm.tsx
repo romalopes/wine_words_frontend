@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSearchParams, useNavigate } from "react-router-dom";
 import { newsletterApi } from "../services/api";
 import type { GenericResponse, ConfirmPayload } from "../types/newsletter";
@@ -11,8 +11,16 @@ export function NewsletterConfirm() {
   const navigate = useNavigate();
   const [status, setStatus] = useState<ConfirmStatus>("loading");
   const [message, setMessage] = useState<string>("");
+  const confirmedRef = useRef(false);
 
   useEffect(() => {
+    // Guard against duplicate confirmations (e.g. React StrictMode double-invoking
+    // the effect, or searchParams returning a new object reference on re-render).
+    // The confirmation token is consumed server-side on the first call, so a
+    // second call would return 422 and overwrite the successful result.
+    if (confirmedRef.current) return;
+    confirmedRef.current = true;
+
     const token = searchParams.get("token");
     
     if (!token) {
