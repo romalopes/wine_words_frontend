@@ -50631,11 +50631,15 @@ function a2({ source: e }) {
 }
 function Dj(e) {
   return e
-    ? ({ manual: "Manual", substack: "Substack", wine_front: "WineFront" }[e] ??
-        e)
+    ? ({
+        manual: "Manual",
+        substack: "Substack",
+        wine_front: "WineFront",
+        decanter: "Decanter",
+      }[e] ?? e)
     : null;
 }
-const s2 = ["manual", "substack", "wine_front"];
+const s2 = ["manual", "substack", "wine_front", "decanter"];
 async function i2(e, t, n, a) {
   var d;
   const s = await Es.upload(e, t, [n]);
@@ -89593,6 +89597,7 @@ const VA = [
     { value: "manual", label: "Manual" },
     { value: "substack", label: "Substack" },
     { value: "wine_front", label: "Wine front" },
+    { value: "decanter", label: "Decanter" },
   ];
 function Ah(e, t, n, a = "") {
   const s = e.get(t) ?? a;
