@@ -8139,6 +8139,7 @@ a.admin-user-card:hover {
   line-height: 1.75;
   margin-top: 1.75rem;
   overflow-wrap: break-word;
+  text-align: left;
 }
 
 .article-page__body p {
