@@ -8132,6 +8132,32 @@ a.admin-user-card:hover {
   width: 9rem;
 }
 
+/* Side-by-side layout for review page: image on left, content on right. */
+.review-page__content-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 2rem;
+  margin-top: 1.75rem;
+}
+
+@media (min-width: 768px) {
+  .review-page__content-grid {
+    grid-template-columns: 300px 1fr;
+    align-items: start;
+  }
+}
+
+/* Ensure the hero image fits well in the grid column */
+.review-page__content-grid .article-page__hero {
+  margin-top: 0;
+}
+
+.review-page__content-grid .article-page__hero img {
+  max-height: 32rem;
+  width: 100%;
+  height: auto;
+}
+
 /* Reading column: paragraphs, links and media inside the sanitised body. */
 .article-page__body {
   color: #2f2622;

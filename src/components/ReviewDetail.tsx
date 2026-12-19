@@ -402,22 +402,24 @@ function ReviewDetail() {
           />
         )}
 
-        {hero && (
-          <figure
-            className={`article-page__hero${heroOrientation ? ` is-${heroOrientation}` : ""}`}
-          >
-            <img src={hero} alt={review.title} onLoad={handleHeroLoad} />
-          </figure>
-        )}
-        {gallery.length > 0 && (
-          <div className="article-page__gallery">
-            {gallery.map((src, i) => (
-              <img key={src} src={src} alt={`${review.title} ${i + 2}`} />
-            ))}
-          </div>
-        )}
+        <div className="review-page__content-grid">
+          {hero && (
+            <figure
+              className={`article-page__hero${heroOrientation ? ` is-${heroOrientation}` : ""}`}
+            >
+              <img src={hero} alt={review.title} onLoad={handleHeroLoad} />
+            </figure>
+          )}
+          {gallery.length > 0 && (
+            <div className="article-page__gallery">
+              {gallery.map((src, i) => (
+                <img key={src} src={src} alt={`${review.title} ${i + 2}`} />
+              ))}
+            </div>
+          )}
 
-        {review.comment && <RichComment html={review.comment} />}
+          {review.comment && <RichComment html={review.comment} />}
+        </div>
 
         <CommentSection kind="review" identifier={review.slug || review.id} />
 
