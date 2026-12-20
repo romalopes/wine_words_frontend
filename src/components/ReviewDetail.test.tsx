@@ -185,6 +185,8 @@ describe("ReviewDetail", () => {
     expect(screen.getByTestId("comments")).toBeInTheDocument();
 
     expect(await screen.findByRole("heading", { name: "More reviews" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "A sibling review" })).toBeInTheDocument();
+    // The footer uses the listing's review cards, so the sibling title is a
+    // card heading rather than a link.
+    expect(screen.getByRole("heading", { name: "A sibling review" })).toBeInTheDocument();
   });
 });

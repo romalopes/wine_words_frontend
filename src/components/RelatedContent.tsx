@@ -1,34 +1,21 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { articlesApi, reviewsApi } from "../services/api";
 import { isAbortError } from "../hooks/useSearch";
 import { useReturnToLink } from "../hooks/useReturnToLink";
-import LikeButton from "./LikeButton";
-import CommentLink from "./comments/CommentLink";
+import { useAuth } from "../contexts/AuthContext";
+import ArticleCard from "./ArticleCard";
+import ReviewCard from "./ReviewCard";
 import type { Article } from "../types/article";
 import type { Review } from "../types/review";
-
-/** Strips HTML and truncates, for the one- or two-line preview under a title. */
-function excerpt(text: string | null | undefined, max = 140): string {
-  if (!text) return "";
-  const stripped = text.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
-  if (stripped.length <= max) return stripped;
-  return `${stripped.slice(0, max).trimEnd()}…`;
-}
-
-/** First attached image, falling back to the primary one. */
-function coverImage(item: RelatedItem): string | null {
-  if (Array.isArray(item.images) && item.images.length > 0) return item.images[0] ?? null;
-  return item.primary_image ?? null;
-}
 
 /** Either kind of record the footer can list. */
 type RelatedItem = Article | Review;
 
 /**
- * The parts that differ between an article and a review. Everything else — the
- * markup, the abort handling, the "renders nothing when empty" contract — is
- * shared, so the two detail pages stay visually identical.
+ * The parts that differ between an article and a review. Everything else —
+ * the card rendering, the abort handling, the "renders nothing when empty"
+ * contract — is shared, so the two detail pages stay visually identical.
  */
 const KINDS = {
   article: {
@@ -40,9 +27,6 @@ const KINDS = {
       params: { limit: number },
       options: { signal: AbortSignal },
     ) => articlesApi.related(id, params, options),
-    // Articles preview their summary, falling back to the body.
-    preview: (item: RelatedItem) => (item as Article).abstract || (item as Article).body,
-    byline: (item: RelatedItem) => (item as Article).author_name,
   },
   review: {
     heading: "More reviews",
@@ -53,9 +37,6 @@ const KINDS = {
       params: { limit: number },
       options: { signal: AbortSignal },
     ) => reviewsApi.related(id, params, options),
-    // A review's preview is its tasting note; there is no summary field.
-    preview: (item: RelatedItem) => (item as Review).comment,
-    byline: (item: RelatedItem) => (item as Review).reviewer_name,
   },
 } as const;
 
@@ -72,17 +53,18 @@ const LIMIT = 5;
 /**
  * The "more <things>" footer below the comments on a detail page.
  *
- * Modeled on the Substack post footer: one row per record, text on the left
- * (title, preview, date • author, like/comment controls) and the cover image on
- * the right, then a "See all" link to the listing.
+ * Renders the same cards as the /articles and /reviews listings — the whole
+ * card opens the record — followed by a "See all" link to that listing.
  *
- * The rows come from `GET /articles|reviews/:id/related`, which picks the newest
- * records across this one's categories and deals the slots round-robin when it
+ * The records come from `GET /articles|reviews/:id/related`, which picks the
+ * newest across this one's categories and deals the slots round-robin when it
  * belongs to more than one. Nothing renders when the record is uncategorised or
  * every sibling is hidden — the footer is optional, it never breaks the page.
  */
 export default function RelatedContent({ kind, item }: RelatedContentProps) {
   const returnToLink = useReturnToLink();
+  const navigate = useNavigate();
+  const { user } = useAuth();
   const config = KINDS[kind];
   const [related, setRelated] = useState<RelatedItem[]>([]);
 
@@ -117,58 +99,30 @@ export default function RelatedContent({ kind, item }: RelatedContentProps) {
     <section className="wine-detail__section related">
       <h2>{config.heading}</h2>
 
-      <div className="related__list">
-        {related.map((row) => {
-          const image = coverImage(row);
-          const href = returnToLink(config.detailPath(row.slug || row.id));
-          const preview = excerpt(config.preview(row));
-          const byline = config.byline(row);
-
-          return (
-            <article key={row.id} className="related-row">
-              <div className="related-row__body">
-                <h3 className="related-row__title">
-                  <Link to={href}>{row.title}</Link>
-                </h3>
-
-                {preview && <p className="related-row__excerpt">{preview}</p>}
-
-                <p className="related-row__meta">
-                  {row.published_at
-                    ? new Date(row.published_at).toLocaleDateString()
-                    : "Draft"}
-                  {byline ? ` • ${byline}` : ""}
-                </p>
-
-                <div
-                  className="related-row__actions"
-                  onClick={(event) => event.stopPropagation()}
-                >
-                  <LikeButton
-                    kind={kind}
-                    identifier={row.slug || row.id}
-                    // `?? null` rather than passing the value through: the
-                    // button's props are `exactOptionalPropertyTypes`.
-                    initialLiked={row.liked_by_current_user ?? null}
-                    initialCount={row.likes_count ?? null}
-                  />
-                  <CommentLink kind={kind} identifier={row.slug || row.id} />
-                </div>
-              </div>
-
-              {image && (
-                <Link to={href} className="related-row__media" tabIndex={-1} aria-hidden="true">
-                  <img
-                    src={image}
-                    alt=""
-                    className="related-row__thumb"
-                    loading="lazy"
-                  />
-                </Link>
-              )}
-            </article>
-          );
-        })}
+      {/* The listing's card grid, so the footer reads like the pages it links
+          to; the whole card is the click target and opens the record. */}
+      <div className="content-grid">
+        {related.map((row) =>
+          kind === "review" ? (
+            <ReviewCard
+              key={row.id}
+              review={row as Review}
+              currentUser={user}
+              producerId={(row as Review).producer_id}
+              onOpen={() =>
+                navigate(returnToLink(config.detailPath(row.slug || row.id)))
+              }
+            />
+          ) : (
+            <ArticleCard
+              key={row.id}
+              article={row as Article}
+              onOpen={() =>
+                navigate(returnToLink(config.detailPath(row.slug || row.id)))
+              }
+            />
+          ),
+        )}
       </div>
 
       <Link to={config.seeAll} className="group-show-all related__see-all">

@@ -1,12 +1,12 @@
-import { render, screen, waitFor } from "@testing-library/react";
-import { MemoryRouter } from "react-router-dom";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { MemoryRouter, useLocation } from "react-router-dom";
 import RelatedContent from "./RelatedContent";
 import type { RelatedKind } from "./RelatedContent";
 
 /**
- * The "more articles" / "more reviews" footer shared by both detail pages,
- * modeled on the Substack post footer: text on the left, cover image on the
- * right, and a "See all" link.
+ * The "more articles" / "more reviews" footer shared by both detail pages:
+ * the same cards as the /articles and /reviews listings, and a "See all"
+ * link to the listing.
  */
 const mockArticleRelated = vi.fn();
 const mockReviewRelated = vi.fn();
@@ -67,6 +67,12 @@ const REVIEW_ITEM = {
   status: "published",
 };
 
+/** Renders the current pathname so card-open navigation is observable. */
+function LocationProbe() {
+  const location = useLocation();
+  return <p data-testid="location">{location.pathname}</p>;
+}
+
 function renderFooter(
   kind: RelatedKind,
   rows: RelatedRow[] | Error,
@@ -80,6 +86,7 @@ function renderFooter(
 
   return render(
     <MemoryRouter initialEntries={[`${base}/${item.slug}`]}>
+      <LocationProbe />
       <RelatedContent kind={kind} item={item} />
     </MemoryRouter>,
   );
@@ -135,7 +142,7 @@ describe("RelatedContent", () => {
     );
   });
 
-  it("renders one row per article with the title, preview and meta line", async () => {
+  it("renders one card per article with the title, preview and byline", async () => {
     renderFooter("article", [
       makeRow({ id: 1, title: "First" }),
       makeRow({ id: 2, slug: "second", title: "Second" }),
@@ -145,41 +152,31 @@ describe("RelatedContent", () => {
     expect(screen.getByText("Second")).toBeInTheDocument();
     expect(screen.getAllByText("Forget Semillon for a moment.")).toHaveLength(2);
     expect(screen.getAllByText(/Wine Words/).length).toBeGreaterThan(0);
-    // Each row links to its own article detail page. `useReturnToLink` appends
-    // the `returnTo` breadcrumb because the test is already on a detail page.
-    expect(screen.getByRole("link", { name: "First" })).toHaveAttribute(
-      "href",
-      expect.stringContaining("/articles/hunter-valley-summer-whites"),
+    // Like the /articles listing, the whole card is the click target and opens
+    // its own article. `useReturnToLink` appends the `returnTo` breadcrumb
+    // because the test is already on a detail page.
+    fireEvent.click(screen.getByRole("button", { name: /First/ }));
+    // `toHaveTextContent` matches on the normalised substring.
+    expect(screen.getByTestId("location")).toHaveTextContent(
+      "/articles/hunter-valley-summer-whites",
     );
   });
 
-  it("puts the cover image on the right of the row's text", async () => {
+  it("shows the cover image on the card", async () => {
     renderFooter("article", [makeRow({ images: ["https://example.test/cover.png"] })]);
 
-    const row = (await screen.findByText("Hunter Valley Series: Emerging summer whites")).closest(
-      ".related-row",
-    );
-    const thumb = row?.querySelector(".related-row__thumb");
+    await screen.findByText("Hunter Valley Series: Emerging summer whites");
+    const thumb = document.querySelector(".wine-management__content-thumb");
 
     expect(thumb).not.toBeNull();
     expect(thumb).toHaveAttribute("src", "https://example.test/cover.png");
-    // The media column is the grid's second column, so it follows the text block
-    // in the DOM. (jsdom does not apply index.css, so no computed style here.)
-    const body = row?.querySelector(".related-row__body") as HTMLElement | null;
-    const media = row?.querySelector(".related-row__media") as HTMLElement | null;
-    expect(body).not.toBeNull();
-    expect(media).not.toBeNull();
-    expect(
-      (body as HTMLElement).compareDocumentPosition(media as HTMLElement) &
-        Node.DOCUMENT_POSITION_FOLLOWING,
-    ).toBeTruthy();
   });
 
-  it("omits the thumbnail when the article has no image", async () => {
+  it("omits the card image when the article has no image", async () => {
     renderFooter("article", [makeRow({ images: [] })]);
 
     await screen.findByText("Hunter Valley Series: Emerging summer whites");
-    expect(document.querySelector(".related-row__thumb")).toBeNull();
+    expect(document.querySelector(".wine-management__content-thumb")).toBeNull();
   });
 
   it("links to the articles listing below the list", async () => {
@@ -190,27 +187,27 @@ describe("RelatedContent", () => {
   });
 
   it("renders nothing when there are no related articles", async () => {
-    const { container } = renderFooter("article", []);
+    renderFooter("article", []);
 
     await waitFor(() => expect(mockArticleRelated).toHaveBeenCalled());
-    expect(container).toBeEmptyDOMElement();
+    expect(screen.queryByRole("heading", { name: "More articles" })).toBeNull();
   });
 
   it("renders nothing when the review has no related reviews", async () => {
     // An uncategorised review now falls back server-side, but an empty response
     // is still possible (nothing else visible yet); the footer must stay hidden.
-    const { container } = renderFooter("review", [], REVIEW_ITEM);
+    renderFooter("review", [], REVIEW_ITEM);
 
     await waitFor(() => expect(mockReviewRelated).toHaveBeenCalled());
-    expect(container).toBeEmptyDOMElement();
+    expect(screen.queryByRole("heading", { name: "More reviews" })).toBeNull();
   });
 
   it("renders nothing when the request fails", async () => {
-    const { container } = renderFooter("article", new Error("boom"));
+    renderFooter("article", new Error("boom"));
 
     // waitFor settles the rejected promise inside act(), so the `.catch` state
     // update has already happened by the assertion.
     await waitFor(() => expect(mockArticleRelated).toHaveBeenCalled());
-    expect(container).toBeEmptyDOMElement();
+    expect(screen.queryByRole("heading", { name: "More articles" })).toBeNull();
   });
 });

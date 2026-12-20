@@ -7818,8 +7818,9 @@ a.admin-user-card:hover {
 }
 
 /* ===== Related content (article / review detail footer) =====
-   Modeled on the Substack post footer: one row per record, text on the left
-   and the cover image on the right, rows split by a hairline. */
+   The grid itself is the shared `.content-grid` used by the /articles and
+   /reviews listings; only the section spacing and the "See all" link live
+   here. */
 
 /* The comment block above it brings its own 40px top margin and no bottom
    spacing, so without this the "More articles"/"More reviews" heading butts
@@ -7828,96 +7829,9 @@ a.admin-user-card:hover {
   margin-top: 44px;
 }
 
-.related__list {
-  display: flex;
-  flex-direction: column;
-}
-
-.related-row {
-  align-items: start;
-  display: grid;
-  gap: 18px;
-  grid-template-columns: minmax(0, 1fr) auto;
-  padding: 18px 0;
-}
-
-/* Dividers between rows only — not above the first or below the last. */
-.related-row + .related-row {
-  border-top: 1px solid #e4d9cd;
-}
-
-.related-row__body {
-  min-width: 0;
-}
-
-.related-row__title {
-  font-size: 1.15rem;
-  line-height: 1.3;
-  margin: 0 0 6px;
-}
-
-.related-row__title a {
-  color: inherit;
-  text-decoration: none;
-}
-
-.related-row__title a:hover {
-  color: #27615e;
-}
-
-.related-row__excerpt {
-  color: #5d514b;
-  display: -webkit-box;
-  font-size: 0.92rem;
-  line-height: 1.45;
-  margin: 0 0 8px;
-  /* Two lines then an ellipsis, so a long body cannot stretch a single row. */
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
-}
-
-.related-row__meta {
-  color: #9a8c84;
-  font-size: 0.75rem;
-  font-weight: 600;
-  margin: 0 0 10px;
-  text-transform: uppercase;
-}
-
-.related-row__actions {
-  align-items: center;
-  display: flex;
-  gap: 10px;
-}
-
-.related-row__media {
-  display: block;
-  flex-shrink: 0;
-  text-decoration: none;
-}
-
-.related-row__thumb {
-  aspect-ratio: 3 / 2;
-  border-radius: 0.6rem;
-  display: block;
-  object-fit: cover;
-  width: 9rem;
-}
-
 .related__see-all {
   display: inline-block;
   margin: 4px 0 0;
-}
-
-@media (max-width: 600px) {
-  .related-row {
-    gap: 12px;
-  }
-
-  .related-row__thumb {
-    width: 6rem;
-  }
 }
 
 /* ==========================================================================
@@ -8132,30 +8046,65 @@ a.admin-user-card:hover {
   width: 9rem;
 }
 
-/* Side-by-side layout for review page: image on left, content on right. */
+/* Product-style layout for the review page: the bottle on the left with all
+   review information (title, score, facts, byline) beside it on the right,
+   the way a wine-shop product page presents a bottle. Stacks on small
+   screens; the tasting note below spans the full reading measure. */
 .review-page__content-grid {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 2rem;
+  gap: 1.5rem;
   margin-top: 1.75rem;
 }
 
 @media (min-width: 768px) {
   .review-page__content-grid {
-    grid-template-columns: 300px 1fr;
+    grid-template-columns: minmax(260px, 360px) 1fr;
+    gap: 2.5rem;
     align-items: start;
   }
 }
 
-/* Ensure the hero image fits well in the grid column */
-.review-page__content-grid .article-page__hero {
+/* Media column: keep bottle shots height-capped and centred like the shared
+   hero, but inside the narrower product column. */
+.review-page__media {
+  min-width: 0;
+}
+
+.review-page__media .article-page__hero {
   margin-top: 0;
 }
 
-.review-page__content-grid .article-page__hero img {
-  max-height: 32rem;
-  width: 100%;
-  height: auto;
+.review-page__media .article-page__hero img {
+  max-height: 30rem;
+}
+
+/* Info column: everything that used to sit in the full-width hero. */
+.review-page__info {
+  min-width: 0;
+}
+
+.review-page__title {
+  font-size: clamp(1.7rem, 3.5vw, 2.4rem);
+}
+
+.review-page__intro {
+  color: #5d514b;
+  font-size: 1.05rem;
+  margin: 0.55rem 0 0;
+}
+
+.review-page__intro a {
+  color: #681a2a;
+  text-decoration: none;
+}
+
+.review-page__intro a:hover {
+  text-decoration: underline;
+}
+
+.review-page__info .review-page__facts {
+  margin-top: 1.25rem;
 }
 
 /* Reading column: paragraphs, links and media inside the sanitised body. */

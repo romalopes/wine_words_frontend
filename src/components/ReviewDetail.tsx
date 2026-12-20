@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import DetailHero from "./DetailHero";
 import { reviewsApi } from "../services/api";
 import ReviewForm from "./ReviewForm";
 import ContentStatusActions, {
@@ -246,123 +245,148 @@ function ReviewDetail() {
             onToggleSave={toggleOfflineSave}
           />
         )}
-        <DetailHero
-          className="review-page__hero"
-          kicker={
-            categories.length > 0 ? (
-              <Link to={returnToLink(`/categories/${categories[0]?.slug}`)}>
-                {kicker}
-              </Link>
-            ) : (
-              kicker
-            )
-          }
-          title={review.title || "Untitled review"}
-          intro={
-            review.wine_name && review.wine_slug ? (
-              <Link to={returnToLink(`/wines/${review.wine_slug}`)}>
-                {review.wine_name}
-                {showVintage ? ` ${review.vintage_year}` : ""}
-              </Link>
-            ) : (
-              showVintage && review.vintage_year
-            )
-          }
-        >
-          <div className="review-page__facts">
-            {review.score != null && (
-              <ScoreBadge
-                score={review.score}
-                size="lg"
-                user={user}
-                producerId={review.producer_id}
-              />
+        {/* Product-style layout: the bottle beside every piece of review
+            information, the way a wine-shop product page presents a wine. */}
+        <div className="review-page__content-grid">
+          <div className="review-page__media">
+            {hero && (
+              <figure
+                className={`article-page__hero${heroOrientation ? ` is-${heroOrientation}` : ""}`}
+              >
+                <img src={hero} alt={review.title} onLoad={handleHeroLoad} />
+              </figure>
             )}
-            {showVintage && (
-              <span className="review-page__fact">
-                <b>Vintage</b> {review.vintage_year}
-              </span>
-            )}
-            {hasDrinkWindow && (
-              <span className="review-page__fact">
-                <b>Drink</b> {review.drink_from ?? ""}
-                {review.drink_to != null ? `–${review.drink_to}` : ""}
-                {review.drink_plus ? "+" : ""}
-              </span>
+            {gallery.length > 0 && (
+              <div className="article-page__gallery">
+                {gallery.map((src, i) => (
+                  <img key={src} src={src} alt={`${review.title} ${i + 2}`} />
+                ))}
+              </div>
             )}
           </div>
 
-          <div className="article-page__byline">
-            <span className="article-page__byline-info">
-              <span className="article-page__author">
-                by {review.reviewer_name}
-              </span>
-              {bylineDate && (
-                <>
-                  <span className="article-page__meta-dot" aria-hidden="true">
-                    ·
-                  </span>
-                  <time
-                    className="article-page__date"
-                    dateTime={
-                      review.published_at ?? review.created_at ?? undefined
-                    }
-                  >
-                    {bylineDate}
-                  </time>
-                </>
-              )}
-              {review.status === "draft" && (
-                <span className="article-page__badge">Draft</span>
-              )}
-              <DeadlineBadge
-                deadline={review.deadline}
-                status={review.status}
-                overdue={review.overdue}
-                daysUntilDeadline={review.days_until_deadline}
-              />
-              {review.status === "archived" && (
-                <span className="article-page__badge">Archived</span>
-              )}
-              {showSource && <SourceBadge source={review.source} />}
-            </span>
-
-            <span className="article-page__byline-actions">
-              <FollowButton
-                kind="Review"
-                identifier={review.slug || review.id}
-              />
-              <LikeButton
-                kind="review"
-                identifier={review.slug || review.id}
-                initialLiked={review.liked_by_current_user}
-                initialCount={review.likes_count}
-                onChange={({ liked, likes_count }) =>
-                  setReview((prev) =>
-                    prev
-                      ? { ...prev, liked_by_current_user: liked, likes_count }
-                      : prev,
-                  )
-                }
-              />
-              <ShareButton label="this review" />
-            </span>
-          </div>
-
-          {categories.length > 1 && (
-            <div className="article-page__chips">
-              {categories.slice(1).map((cat) => (
-                <Link
-                  key={cat.id}
-                  to={returnToLink(`/categories/${cat.slug}`)}
-                  className="article-page__chip"
-                >
-                  {cat.name}
+          <div className="review-page__info">
+            {kicker !== "" && (
+              <p className="wine-kicker">
+                {categories.length > 0 ? (
+                  <Link to={returnToLink(`/categories/${categories[0]?.slug}`)}>
+                    {kicker}
+                  </Link>
+                ) : (
+                  kicker
+                )}
+              </p>
+            )}
+            <h1 className="article-page__title review-page__title">
+              {review.title || "Untitled review"}
+            </h1>
+            {review.wine_name && review.wine_slug ? (
+              <p className="review-page__intro">
+                <Link to={returnToLink(`/wines/${review.wine_slug}`)}>
+                  {review.wine_name}
+                  {showVintage ? ` ${review.vintage_year}` : ""}
                 </Link>
-              ))}
+              </p>
+            ) : showVintage && review.vintage_year ? (
+              <p className="review-page__intro">{review.vintage_year}</p>
+            ) : null}
+
+            <div className="review-page__facts">
+              {review.score != null && (
+                <ScoreBadge
+                  score={review.score}
+                  size="lg"
+                  user={user}
+                  producerId={review.producer_id}
+                />
+              )}
+              {showVintage && (
+                <span className="review-page__fact">
+                  <b>Vintage</b> {review.vintage_year}
+                </span>
+              )}
+              {hasDrinkWindow && (
+                <span className="review-page__fact">
+                  <b>Drink</b> {review.drink_from ?? ""}
+                  {review.drink_to != null ? `–${review.drink_to}` : ""}
+                  {review.drink_plus ? "+" : ""}
+                </span>
+              )}
             </div>
-          )}
-        </DetailHero>
+
+            <div className="article-page__byline">
+              <span className="article-page__byline-info">
+                <span className="article-page__author">
+                  by {review.reviewer_name}
+                </span>
+                {bylineDate && (
+                  <>
+                    <span className="article-page__meta-dot" aria-hidden="true">
+                      ·
+                    </span>
+                    <time
+                      className="article-page__date"
+                      dateTime={
+                        review.published_at ?? review.created_at ?? undefined
+                      }
+                    >
+                      {bylineDate}
+                    </time>
+                  </>
+                )}
+                {review.status === "draft" && (
+                  <span className="article-page__badge">Draft</span>
+                )}
+                <DeadlineBadge
+                  deadline={review.deadline}
+                  status={review.status}
+                  overdue={review.overdue}
+                  daysUntilDeadline={review.days_until_deadline}
+                />
+                {review.status === "archived" && (
+                  <span className="article-page__badge">Archived</span>
+                )}
+                {showSource && <SourceBadge source={review.source} />}
+              </span>
+
+              <span className="article-page__byline-actions">
+                <FollowButton
+                  kind="Review"
+                  identifier={review.slug || review.id}
+                />
+                <LikeButton
+                  kind="review"
+                  identifier={review.slug || review.id}
+                  initialLiked={review.liked_by_current_user}
+                  initialCount={review.likes_count}
+                  onChange={({ liked, likes_count }) =>
+                    setReview((prev) =>
+                      prev
+                        ? { ...prev, liked_by_current_user: liked, likes_count }
+                        : prev,
+                    )
+                  }
+                />
+                <ShareButton label="this review" />
+              </span>
+            </div>
+
+            {categories.length > 1 && (
+              <div className="article-page__chips">
+                {categories.slice(1).map((cat) => (
+                  <Link
+                    key={cat.id}
+                    to={returnToLink(`/categories/${cat.slug}`)}
+                    className="article-page__chip"
+                  >
+                    {cat.name}
+                  </Link>
+                ))}
+              </div>
+            )}
+            {review.comment && <RichComment html={review.comment} />}
+          </div>
+        </div>
 
         {canEdit && !editing && (
           <div className="wine-detail__actions article-page__actions">
@@ -401,25 +425,6 @@ function ReviewDetail() {
             onCancel={() => setEditing(false)}
           />
         )}
-
-        <div className="review-page__content-grid">
-          {hero && (
-            <figure
-              className={`article-page__hero${heroOrientation ? ` is-${heroOrientation}` : ""}`}
-            >
-              <img src={hero} alt={review.title} onLoad={handleHeroLoad} />
-            </figure>
-          )}
-          {gallery.length > 0 && (
-            <div className="article-page__gallery">
-              {gallery.map((src, i) => (
-                <img key={src} src={src} alt={`${review.title} ${i + 2}`} />
-              ))}
-            </div>
-          )}
-
-          {review.comment && <RichComment html={review.comment} />}
-        </div>
 
         <CommentSection kind="review" identifier={review.slug || review.id} />
 
