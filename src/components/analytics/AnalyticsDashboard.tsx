@@ -86,11 +86,33 @@ const AnalyticsDashboard = () => {
 
   const hasReportingAccess = canAccessAnalytics(user);
 
-  const fetchAll = useCallback(async () => {
+  // Each report depends on a different subset of the controls, so they are
+  // fetched independently instead of through one fetchAll that fired all
+  // three requests on every control change:
+  //   summary    → period
+  //   timeseries → period + chart grouping
+  //   top_content → period + type filter + sort + page + zero-view filter
+  // Paging/sorting the table (or toggling the zero-view filter / type
+  // filter) now only re-requests top_content; summary and timeseries would
+  // have returned the exact same payload.
+  const fetchSummary = useCallback(async () => {
     setError(null);
     setSummaryLoading(true);
+
+    try {
+      const params: ReportingParams = { period };
+      setSummary(await analyticsApi.reports.summary(params));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to load analytics data.");
+      console.error(err);
+    } finally {
+      setSummaryLoading(false);
+    }
+  }, [period]);
+
+  const fetchTopContent = useCallback(async () => {
+    setError(null);
     setTopContentLoading(true);
-    setTimeseriesLoading(true);
 
     try {
       const params: ReportingParams = {
@@ -101,33 +123,49 @@ const AnalyticsDashboard = () => {
         page,
         per_page: perPage,
         include_zero_views: includeZeroViews,
-        grouping: timeseriesGrouping,
       };
-
-      const [summaryRes, topContentRes, timeseriesRes] = await Promise.all([
-        analyticsApi.reports.summary(params),
-        analyticsApi.reports.topContent(params),
-        analyticsApi.reports.timeseries({ period: params.period!, grouping: timeseriesGrouping }),
-      ]);
-
-      setSummary(summaryRes);
-      setTopContent(topContentRes);
-      setTimeseries(timeseriesRes);
+      setTopContent(await analyticsApi.reports.topContent(params));
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load analytics data.");
       console.error(err);
     } finally {
-      setSummaryLoading(false);
       setTopContentLoading(false);
+    }
+  }, [period, typeFilter, sort, direction, page, perPage, includeZeroViews]);
+
+  const fetchTimeseries = useCallback(async () => {
+    setError(null);
+    setTimeseriesLoading(true);
+
+    try {
+      setTimeseries(
+        await analyticsApi.reports.timeseries({ period, grouping: timeseriesGrouping }),
+      );
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to load analytics data.");
+      console.error(err);
+    } finally {
       setTimeseriesLoading(false);
     }
-  }, [period, typeFilter, sort, direction, page, perPage, includeZeroViews, timeseriesGrouping]);
+  }, [period, timeseriesGrouping]);
 
   useEffect(() => {
     if (hasReportingAccess) {
-      fetchAll();
+      void fetchSummary();
     }
-  }, [fetchAll, hasReportingAccess]);
+  }, [fetchSummary, hasReportingAccess]);
+
+  useEffect(() => {
+    if (hasReportingAccess) {
+      void fetchTopContent();
+    }
+  }, [fetchTopContent, hasReportingAccess]);
+
+  useEffect(() => {
+    if (hasReportingAccess) {
+      void fetchTimeseries();
+    }
+  }, [fetchTimeseries, hasReportingAccess]);
 
   const handlePeriodChange = (value: string) => {
     setPeriod(value as AnalyticsPeriod);

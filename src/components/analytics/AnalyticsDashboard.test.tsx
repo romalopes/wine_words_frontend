@@ -152,7 +152,9 @@ describe("AnalyticsDashboard", () => {
       "/analytics/wine-insights",
     );
 
-    const defaultParams = {
+    // Each report is requested only with the params it actually depends on.
+    expect(analyticsApi.reports.summary).toHaveBeenCalledExactlyOnceWith({ period: "30d" });
+    expect(analyticsApi.reports.topContent).toHaveBeenCalledExactlyOnceWith({
       period: "30d",
       content_type: "all",
       sort: "views",
@@ -160,10 +162,7 @@ describe("AnalyticsDashboard", () => {
       page: 1,
       per_page: 20,
       include_zero_views: true,
-      grouping: "day",
-    };
-    expect(analyticsApi.reports.summary).toHaveBeenCalledExactlyOnceWith(defaultParams);
-    expect(analyticsApi.reports.topContent).toHaveBeenCalledExactlyOnceWith(defaultParams);
+    });
     expect(analyticsApi.reports.timeseries).toHaveBeenCalledExactlyOnceWith({
       period: "30d",
       grouping: "day",
@@ -181,6 +180,17 @@ describe("AnalyticsDashboard", () => {
         expect.objectContaining({ period: "7d" }),
       ),
     );
+    await waitFor(() =>
+      expect(analyticsApi.reports.topContent).toHaveBeenLastCalledWith(
+        expect.objectContaining({ period: "7d" }),
+      ),
+    );
+    await waitFor(() =>
+      expect(analyticsApi.reports.timeseries).toHaveBeenLastCalledWith({
+        period: "7d",
+        grouping: "day",
+      }),
+    );
 
     await user.selectOptions(screen.getByLabelText("Content Type"), "article");
     await waitFor(() =>
@@ -191,7 +201,7 @@ describe("AnalyticsDashboard", () => {
 
     await user.click(screen.getByRole("checkbox", { name: "Include items with zero views" }));
     await waitFor(() =>
-      expect(analyticsApi.reports.summary).toHaveBeenLastCalledWith(
+      expect(analyticsApi.reports.topContent).toHaveBeenLastCalledWith(
         expect.objectContaining({
           period: "7d",
           content_type: "article",
@@ -199,6 +209,12 @@ describe("AnalyticsDashboard", () => {
         }),
       ),
     );
+
+    // Only top_content depends on the content type and the zero-view filter;
+    // summary and timeseries must not be re-requested for those changes
+    // (they ran once for the initial 30d load and once for the 7d switch).
+    expect(analyticsApi.reports.summary).toHaveBeenCalledTimes(2);
+    expect(analyticsApi.reports.timeseries).toHaveBeenCalledTimes(2);
   });
 
   it("shows request errors and navigates from a content row to its detail report", async () => {
