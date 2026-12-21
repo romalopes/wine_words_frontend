@@ -4686,6 +4686,14 @@ a.following-page__label:hover {
   align-items: center;
 }
 
+/* Create category button — wine theme so it doesn't look like a plain default */
+.category-form__actions .button--primary {
+  --button-bg: var(--hero-wine);
+  --button-bg-hover: var(--hero-wine-dark, #4a1020);
+  --button-bg-pressed: var(--hero-wine-dark, #4a1020);
+  --button-fg: #fff;
+}
+
 .category-list {
   display: flex;
   flex-direction: column;
@@ -4891,7 +4899,9 @@ a.following-page__label:hover {
 .category-library-form__toggles {
   border: 0;
   display: grid;
-  gap: 0.7rem;
+  gap: 0.55rem;
+  grid-template-columns: repeat(3, auto);
+  justify-content: start;
   margin: 0;
   padding: 0;
 }
@@ -4900,7 +4910,75 @@ a.following-page__label:hover {
   color: var(--hero-ink-muted);
   font-size: 0.85rem;
   font-weight: 700;
-  margin-bottom: 0.5rem;
+  grid-column: 1 / -1;
+  margin-bottom: 0;
+}
+
+/* Compact checkboxes so the check does not dominate the small form. */
+.category-library-form__toggles [data-slot="checkbox"] [data-slot="checkbox-content"] {
+  align-items: center;
+  display: inline-flex;
+  font-size: 0.85rem;
+  font-weight: 600;
+  gap: 0.4rem;
+}
+
+.category-library-form__toggles [data-slot="checkbox"] [data-slot="checkbox-control"] {
+  border-radius: 0.3rem;
+  height: 0.9rem;
+  width: 0.9rem;
+}
+
+.category-library-form__toggles [data-slot="checkbox"] [data-slot="checkbox-indicator"] {
+  height: 0.65rem;
+  width: 0.65rem;
+}
+
+.category-library-form__toggles
+  [data-slot="checkbox"]
+  [data-slot="checkbox-default-indicator--checkmark"] {
+  height: 0.55rem;
+  width: 0.55rem;
+}
+
+/* Category type tabs rendered as selectable pill buttons instead of the
+   plain underline style, so every option reads as a tappable choice. */
+.category-library-list-card [data-slot="tabs-list"] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.category-library-list-card [data-slot="tabs-tab"] {
+  align-items: center;
+  background: #fff;
+  border: 1px solid var(--hero-border);
+  border-radius: 999px;
+  color: var(--hero-ink-muted);
+  cursor: pointer;
+  display: inline-flex;
+  height: auto;
+  justify-content: center;
+  min-height: 2.1rem;
+  padding: 0.3rem 0.95rem;
+  transition:
+    background-color 150ms ease,
+    border-color 150ms ease,
+    box-shadow 150ms ease,
+    color 150ms ease;
+  width: auto;
+}
+
+.category-library-list-card [data-slot="tabs-tab"]:hover {
+  border-color: var(--hero-wine);
+  color: var(--hero-wine);
+}
+
+.category-library-list-card [data-slot="tabs-tab"][data-selected="true"] {
+  background: var(--hero-wine);
+  border-color: var(--hero-wine);
+  box-shadow: 0 1px 2px rgba(104, 26, 42, 0.28);
+  color: #fff;
 }
 
 .category-library-list {
@@ -4959,6 +5037,27 @@ a.following-page__label:hover {
   display: flex;
   flex: 0 0 auto;
   gap: 0.35rem;
+}
+
+/* Category action buttons — use the wine theme so they don't look like
+   generic Heroui defaults. */
+.category-library-list__actions .button--primary {
+  --button-bg: var(--hero-wine);
+  --button-bg-hover: var(--hero-wine-dark, #4a1020);
+  --button-bg-pressed: var(--hero-wine-dark, #4a1020);
+  --button-fg: #fff;
+}
+.category-library-list__actions .button--ghost {
+  --toggle-button-bg: transparent;
+  --toggle-button-bg-hover: var(--hero-wine);
+  --toggle-button-bg-pressed: var(--hero-wine-dark, #4a1020);
+  --toggle-button-fg: var(--hero-wine);
+}
+.category-library-list__actions .button--danger-soft {
+  --button-bg: var(--danger-soft, #f8d7da);
+  --button-bg-hover: #eec;
+  --button-bg-pressed: #eec;
+  --button-fg: #842029;
 }
 
 @media (max-width: 860px) {

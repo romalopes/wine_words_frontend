@@ -184,8 +184,9 @@ function Categories() {
       setNotice(`Order saved for ${tab.label.toLowerCase()}.`);
     } catch (err) {
       setError(errorMessage(err, "Failed to save new order"));
+      // The optimistic update above is now stale — resync from the server.
+      await loadCategories();
     }
-    await loadCategories();
   }
 
   return (
@@ -198,7 +199,10 @@ function Categories() {
           <button
             type="button"
             className="auth-form__submit"
-            onClick={() => window.location.href = "/categories/new"}
+            onClick={() => {
+              window.scrollTo({ top: 0, behavior: "smooth" });
+              document.getElementById("category-name")?.focus();
+            }}
           >
             + Add Category
           </button>
@@ -259,7 +263,7 @@ function Categories() {
                     >
                       <Checkbox.Content>
                         <Checkbox.Control>
-                          <Checkbox.Indicator>✓</Checkbox.Indicator>
+                          <Checkbox.Indicator />
                         </Checkbox.Control>
                         {item.flag.replace("for_", "").replace(/^\w/, (letter) => letter.toUpperCase())}
                       </Checkbox.Content>
