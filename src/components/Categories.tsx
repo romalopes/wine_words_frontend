@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import type { DragEvent, FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { Alert, Button, Card, Checkbox, Chip, Input, Spinner, Tabs } from "@heroui/react";
-import PageHero from "./PageHero";
+import DetailHero from "./DetailHero";
 import { categoriesApi } from "../services/api";
 import { useAuth } from "../contexts/AuthContext";
 import { canManageWinesRole } from "../constants/roles";
@@ -190,10 +190,19 @@ function Categories() {
 
   return (
     <main className="wine-app hero-settings-page">
-      <PageHero
+      <DetailHero
         kicker="Settings"
         title="Categories"
-        description="Manage the editorial categories used to organise wines, reviews, and articles."
+        intro="Manage the editorial categories used to organise wines, reviews, and articles."
+        actions={
+          <button
+            type="button"
+            className="auth-form__submit"
+            onClick={() => window.location.href = "/categories/new"}
+          >
+            + Add Category
+          </button>
+        }
       />
 
       <div className="hero-settings-messages" aria-live="polite">
