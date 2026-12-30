@@ -5,6 +5,8 @@ import {
   isNotificationTestDelivered,
   isProcessesPayload,
   describeProcessesFailure,
+  isPaginatedListPayload,
+  describePaginatedListFailure,
 } from "./apiHealthValidators";
 
 /**
@@ -140,5 +142,30 @@ describe("process memory health validator", () => {
 
   it("explains the expected shape when the payload is unrecognisable", () => {
     expect(describeProcessesFailure(null)).toContain("processes: [{ pid, kind, rss_mb }]");
+  });
+});
+
+/**
+ * The list endpoints only bound their response when `page` is supplied. The
+ * probes therefore validate the paginated envelope — a bare array means the
+ * request went out unpaginated and pulled the whole table.
+ */
+describe("paginated list health validator", () => {
+  const envelope = { items: [ { id: 1 } ], page: 1, per_page: 5, total_count: 42, total_pages: 9 };
+
+  it("accepts a paginated envelope", () => {
+    expect(isPaginatedListPayload(envelope)).toBe(true);
+  });
+
+  it("rejects the unpaginated bare array and incomplete envelopes", () => {
+    expect(isPaginatedListPayload([ { id: 1 } ])).toBe(false);
+    expect(isPaginatedListPayload({ items: [ { id: 1 } ] })).toBe(false);
+    expect(isPaginatedListPayload({ ...envelope, total_pages: "9" })).toBe(false);
+    expect(isPaginatedListPayload(null)).toBe(false);
+  });
+
+  it("names what is wrong with the payload", () => {
+    expect(describePaginatedListFailure([ { id: 1 } ])).toContain("paginated envelope");
+    expect(describePaginatedListFailure({ page: 1 })).toContain("`items`");
   });
 });

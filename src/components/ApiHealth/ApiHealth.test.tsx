@@ -4,7 +4,7 @@ import { MemoryRouter } from "react-router-dom";
 import type { Mock } from "vitest";
 import ApiHealth from "./ApiHealth";
 import { APP_VERSION } from "../../constants/versions";
-import { API_CHECKS } from "../../services/apiHealth/apiHealthConfig";
+import { API_CHECKS, isWriteCheck } from "../../services/apiHealth/apiHealthConfig";
 import type { ApiCheck } from "../../services/apiHealth/apiHealthConfig";
 import type { HealthCheckOptions } from "../../services/apiHealth/healthRunner";
 
@@ -309,5 +309,48 @@ describe("ApiHealth", () => {
     expect(screen.getByText("100 MB · 3 threads")).toBeInTheDocument();
     expect(screen.getAllByText("200 MB · 6 threads").length).toBeGreaterThan(0);
     expect(screen.getByText(/solid queue worker · pid 63/i)).toBeInTheDocument();
+  });
+
+  // --- Probe load ------------------------------------------------------------
+
+  it("runs the checks in small batches instead of one burst", async () => {
+    let inFlight = 0;
+    let peak = 0;
+    mockRunCheck.mockImplementation(async (check: ApiCheck) => {
+      inFlight += 1;
+      peak = Math.max(peak, inFlight);
+      await new Promise((resolve) => setTimeout(resolve, 1));
+      inFlight -= 1;
+      return {
+        id: check.id,
+        name: check.name,
+        category: check.category,
+        passed: true,
+        status: 200,
+        expectedStatus: 200,
+        latencyMs: 1,
+        latencyRating: "excellent",
+        payload: {},
+        requestHeaders: {},
+        error: null,
+        retried: false,
+      };
+    });
+
+    render(
+      <MemoryRouter>
+        <ApiHealth />
+      </MemoryRouter>,
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: /Run All Checks/i }));
+
+    const regularChecks = API_CHECKS.filter((check) => !isWriteCheck(check));
+    await waitFor(() =>
+      expect(mockRunCheck).toHaveBeenCalledTimes(regularChecks.length),
+    );
+    // A single Promise.all over every check queues all ~30 requests on Puma's
+    // 3 threads; the page must never be the load it is measuring.
+    expect(peak).toBeLessThanOrEqual(4);
   });
 });

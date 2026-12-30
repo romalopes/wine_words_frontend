@@ -149,6 +149,26 @@ export const describeSearchIndexFailure = (data: unknown): string => {
   return `${unindexed.join(" and ")} are not indexed, so search cannot find them — run \`bin/rails search:reindex\``;
 };
 
+// --- Paginated list envelope ------------------------------------------------
+// The list endpoints return an envelope once `page` is supplied. Health checks
+// must always supply it: without `page`, `render_paginated` returns the whole
+// table, and the list checks were pulling the full wine catalogue (305 wines
+// with every association, 2.1 s, one third of a 3-thread Puma) every time
+// someone pressed "Run All Checks".
+export const isPaginatedListPayload = (data: unknown): boolean =>
+  isRecord(data) &&
+  Array.isArray(data.items) &&
+  typeof data.page === "number" &&
+  typeof data.per_page === "number" &&
+  typeof data.total_count === "number" &&
+  typeof data.total_pages === "number";
+
+export const describePaginatedListFailure = (data: unknown): string => {
+  if (!isRecord(data)) return "Expected a paginated envelope { items, page, per_page, total_count, total_pages }";
+  if (!Array.isArray(data.items)) return "Expected `items` to be an array";
+  return "Expected numeric page / per_page / total_count / total_pages";
+};
+
 // --- Process memory --------------------------------------------------------
 // `GET /api/v1/health/processes` reports RSS for every process in the instance
 // (Puma, Thruster, Solid Queue supervisor/dispatcher/worker/scheduler) plus the

@@ -11,6 +11,8 @@ import {
   describeSearchIndexFailure,
   isProcessesPayload,
   describeProcessesFailure,
+  isPaginatedListPayload,
+  describePaginatedListFailure,
   isEmailTestDelivered,
   isNotificationTestDelivered,
 } from "./apiHealthValidators";
@@ -196,27 +198,40 @@ export const API_CHECKS: ApiCheck[] = [
     id: "ref-regions",
     category: API_CATEGORIES.REFERENCE,
     name: "Regions List",
-    url: "/regions",
+    // `page` is mandatory for a bounded response: without it the endpoint
+    // returns every region (see isPaginatedListPayload).
+    url: "/regions?page=1&per_page=5",
+    validate: isPaginatedListPayload,
+    describeFailure: describePaginatedListFailure,
   }),
   listCheck({
     id: "ref-grapes",
     category: API_CATEGORIES.REFERENCE,
     name: "Grapes List",
-    url: "/grapes",
+    url: "/grapes?page=1&per_page=5",
+    validate: isPaginatedListPayload,
+    describeFailure: describePaginatedListFailure,
   }),
   listCheck({
     id: "producers-list",
     category: API_CATEGORIES.PRODUCERS,
     name: "List Producers",
-    url: "/producers",
+    url: "/producers?page=1&per_page=5",
     latencyThresholds: { excellent: 300, good: 700, slow: 1500 },
+    validate: isPaginatedListPayload,
+    describeFailure: describePaginatedListFailure,
   }),
   listCheck({
     id: "wines-list",
     category: API_CATEGORIES.WINES,
     name: "List Wines",
-    url: "/wines",
+    // The unpaginated `/wines` returns the whole catalogue: 305 wines with
+    // six preloads each, 2.1 s and the largest allocation burst in the
+    // 2026-12-30 production log — caused by this probe.
+    url: "/wines?page=1&per_page=5",
     latencyThresholds: { excellent: 300, good: 700, slow: 1500 },
+    validate: isPaginatedListPayload,
+    describeFailure: describePaginatedListFailure,
   }),
   listCheck({
     id: "wines-grouped",

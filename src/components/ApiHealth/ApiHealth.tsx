@@ -24,6 +24,11 @@ import DetailHero from "../DetailHero";
 
 type HttpMethod = "GET" | "POST" | "PATCH" | "DELETE";
 
+// How many checks "Run All Checks" keeps in flight at once. The API runs a
+// single Puma process with a small thread pool, so a wide burst of probes
+// measures queueing rather than latency.
+const CHECKS_PER_BATCH = 4;
+
 const methodClass: Record<HttpMethod, string | undefined> = {
   GET: styles.get,
   POST: styles.post,
@@ -314,9 +319,15 @@ export default function ApiHealth() {
   async function runAll() {
     setRunningAll(true);
     try {
-      const outs = await Promise.all(
-        regularChecks.map((c) => runCheck(c, { getAuthToken })),
-      );
+      // Sequential batches of CHECKS_PER_BATCH instead of one `Promise.all`
+      // over every check: ~30 simultaneous requests queue on Puma's 3 threads,
+      // so the page used to become the load it is meant to measure (a single
+      // 2.1 s probe turned into seconds of queueing for everything else).
+      const outs: HealthCheckResult[] = [];
+      for (let i = 0; i < regularChecks.length; i += CHECKS_PER_BATCH) {
+        const batch = regularChecks.slice(i, i + CHECKS_PER_BATCH);
+        outs.push(...(await Promise.all(batch.map((c) => runCheck(c, { getAuthToken })))));
+      }
       setResults((prev) => {
         const next = { ...prev };
         outs.forEach((r: HealthCheckResult) => {
