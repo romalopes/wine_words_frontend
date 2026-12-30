@@ -82,3 +82,43 @@ export interface HealthEmailTestPayload {
   message: string
   delivered_at: string
 }
+
+/** One process in the memory report (`GET /api/v1/health/processes`). */
+export interface HealthProcessInfo {
+  pid: number
+  ppid: number | null
+  rss_kb: number | null
+  rss_mb: number | null
+  threads: number | null
+  /** puma / thruster / solid_queue_supervisor / _dispatcher / _worker / _scheduler */
+  kind: string | null
+  /** Solid Queue registration name, e.g. "worker-1a2b3c4d5e". */
+  name?: string | null
+}
+
+/** GC counters of the process that answered the request (per-process data). */
+export interface HealthGcStats {
+  count: number | null
+  minor_gc_count: number | null
+  major_gc_count: number | null
+  heap_live_slots: number | null
+  heap_free_slots: number | null
+  heap_allocated_pages: number | null
+  total_allocated_objects: number | null
+  total_freed_objects: number | null
+  malloc_increase_bytes: number | null
+  time_ms: number | null
+}
+
+/** The payload of `GET /api/v1/health/processes` (admin-only). */
+export interface HealthProcessesPayload {
+  generated_at: string
+  hostname: string
+  current: HealthProcessInfo & { gc: HealthGcStats }
+  processes: HealthProcessInfo[]
+  totals: {
+    process_count: number
+    rss_kb: number
+    rss_mb: number
+  }
+}

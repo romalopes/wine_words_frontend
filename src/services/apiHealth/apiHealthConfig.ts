@@ -9,6 +9,8 @@ import {
   hasStatusOk,
   isSearchIndexHealthy,
   describeSearchIndexFailure,
+  isProcessesPayload,
+  describeProcessesFailure,
   isEmailTestDelivered,
   isNotificationTestDelivered,
 } from "./apiHealthValidators";
@@ -146,6 +148,22 @@ export const API_CHECKS: ApiCheck[] = [
     latencyThresholds: { excellent: 150, good: 400, slow: 900 },
     description:
       "Full-text search only finds rows whose `searchable` vector exists; unindexed rows are invisible to every query.",
+  },
+  {
+    id: "system-processes",
+    category: API_CATEGORIES.SYSTEM,
+    name: "Process Memory (Puma + Solid Queue)",
+    method: "GET",
+    url: "/health/processes",
+    expectedStatus: 200,
+    requiresAuth: true,
+    // Passes only when a process list and the serving process's GC counters
+    // came back — the numbers that attribute memory growth to a process.
+    validate: isProcessesPayload,
+    describeFailure: describeProcessesFailure,
+    latencyThresholds: { excellent: 150, good: 400, slow: 900 },
+    description:
+      "RSS of every process in the instance — Puma, Thruster and the Solid Queue supervisor / dispatcher / worker / scheduler — plus GC counters for the process answering the request.",
   },
 
   {

@@ -59,6 +59,59 @@ const mismatchResult = {
   payload: { status: "ok", version: "0.0.22", service: "wine-api" },
 };
 
+// The process-memory report is keyed by check id "system-processes" and feeds
+// the RSS / GC section of the infrastructure panel.
+const processesResult = {
+  id: "system-processes",
+  name: "Process Memory (Puma + Solid Queue)",
+  category: "System",
+  passed: true,
+  status: 200,
+  expectedStatus: 200,
+  latencyMs: 90,
+  latencyRating: "excellent",
+  payload: {
+    generated_at: "2026-12-30T16:51:32Z",
+    hostname: "srv-123",
+    current: {
+      pid: 36,
+      ppid: 1,
+      rss_kb: 204_800,
+      rss_mb: 200,
+      threads: 6,
+      kind: "puma",
+      gc: {
+        count: 120,
+        minor_gc_count: 117,
+        major_gc_count: 3,
+        heap_live_slots: 500_000,
+        heap_free_slots: 200_000,
+        heap_allocated_pages: 900,
+        total_allocated_objects: 1_500_000,
+        total_freed_objects: 1_000_000,
+        malloc_increase_bytes: 0,
+        time_ms: 132.6,
+      },
+    },
+    processes: [
+      { pid: 36, ppid: 1, rss_kb: 204_800, rss_mb: 200, threads: 6, kind: "puma", name: null },
+      {
+        pid: 63,
+        ppid: 52,
+        rss_kb: 102_400,
+        rss_mb: 100,
+        threads: 3,
+        kind: "solid_queue_worker",
+        name: "worker-abc",
+      },
+    ],
+    totals: { process_count: 2, rss_kb: 307_200, rss_mb: 300 },
+  },
+  requestHeaders: {},
+  error: null,
+  retried: false,
+};
+
 // Locate the "Test" button that belongs to a given check row. Each row renders
 // the check name and its action buttons inside the same `div[class*='row']`
 // element, so we pick the button whose row text contains the check name. This
@@ -101,7 +154,7 @@ describe("ApiHealth", () => {
 
     // The backend version should appear in the version notice.
     await waitFor(() => {
-      expect(screen.getByText(/backend 0\.0\.21/i)).toBeInTheDocument();
+      expect(screen.getByText(/backend 0\.0\.23/i)).toBeInTheDocument();
     });
 
     // The runner must be handed a token getter that reads the *persisted*
@@ -224,5 +277,37 @@ describe("ApiHealth", () => {
     const options = call[1] as HealthCheckOptions;
     if (!options.getAuthToken) throw new Error("no token getter was passed");
     expect(options.getAuthToken()).toBe("fake-token");
+  });
+
+  // --- Process memory report -------------------------------------------------
+
+  it("renders per-process RSS and GC counters from the process memory check", async () => {
+    mockRunCheck.mockResolvedValueOnce(processesResult);
+
+    render(
+      <MemoryRouter>
+        <ApiHealth />
+      </MemoryRouter>,
+    );
+
+    await userEvent.click(testButtonFor("Process Memory (Puma + Solid Queue)"));
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole("heading", { name: /Process memory \(RSS\)/i }),
+      ).toBeInTheDocument();
+    });
+
+    // Totals and the serving process's GC counters.
+    expect(screen.getByText("Total RSS (MB)")).toBeInTheDocument();
+    expect(screen.getByText("Heap live slots")).toBeInTheDocument();
+    expect(screen.getByText("500000")).toBeInTheDocument();
+    expect(screen.getByText("3 / 117")).toBeInTheDocument();
+    expect(screen.getByText("132.6")).toBeInTheDocument();
+
+    // Every process of the hierarchy is listed with its own RSS.
+    expect(screen.getByText("100 MB · 3 threads")).toBeInTheDocument();
+    expect(screen.getAllByText("200 MB · 6 threads").length).toBeGreaterThan(0);
+    expect(screen.getByText(/solid queue worker · pid 63/i)).toBeInTheDocument();
   });
 });

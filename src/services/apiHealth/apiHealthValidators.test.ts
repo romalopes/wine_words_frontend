@@ -3,6 +3,8 @@ import {
   isSearchIndexPayload,
   describeSearchIndexFailure,
   isNotificationTestDelivered,
+  isProcessesPayload,
+  describeProcessesFailure,
 } from "./apiHealthValidators";
 
 /**
@@ -90,5 +92,53 @@ describe("notification test health validator", () => {
     expect(isNotificationTestDelivered({ ...delivered, message: undefined })).toBe(false);
     expect(isNotificationTestDelivered(null)).toBe(false);
     expect(isNotificationTestDelivered("delivered")).toBe(false);
+  });
+});
+
+/**
+ * The process-memory report only helps when it names the processes and the GC
+ * counters of the one that served the request: a payload without them cannot
+ * attribute a restart to Puma or to a Solid Queue process.
+ */
+describe("process memory health validator", () => {
+  const report = {
+    generated_at: "2026-12-30T16:51:32Z",
+    hostname: "srv-123",
+    current: {
+      pid: 36,
+      ppid: 1,
+      rss_kb: 204_800,
+      rss_mb: 200,
+      threads: 6,
+      kind: "puma",
+      gc: { count: 120, major_gc_count: 3, minor_gc_count: 117, heap_live_slots: 500_000, time_ms: 132.6 },
+    },
+    processes: [
+      { pid: 36, ppid: 1, rss_kb: 204_800, rss_mb: 200, threads: 6, kind: "puma" },
+      { pid: 63, ppid: 52, rss_kb: 102_400, rss_mb: 100, threads: 3, kind: "solid_queue_worker" },
+    ],
+    totals: { process_count: 2, rss_kb: 307_200, rss_mb: 300 },
+  };
+
+  it("accepts a report that names the processes and the serving process GC counters", () => {
+    expect(isProcessesPayload(report)).toBe(true);
+  });
+
+  it("rejects a report that cannot attribute memory to a process", () => {
+    expect(isProcessesPayload({ ...report, processes: [] })).toBe(false);
+    expect(isProcessesPayload({ ...report, current: undefined })).toBe(false);
+    expect(isProcessesPayload({ ...report, totals: undefined })).toBe(false);
+    expect(isProcessesPayload({ ...report, processes: [{ kind: "puma" }] })).toBe(false);
+    expect(isProcessesPayload(null)).toBe(false);
+    expect(isProcessesPayload("[]")).toBe(false);
+  });
+
+  it("lists the process kinds in the failure description", () => {
+    expect(describeProcessesFailure(report)).toContain("2 process(es)");
+    expect(describeProcessesFailure(report)).toContain("solid_queue_worker");
+  });
+
+  it("explains the expected shape when the payload is unrecognisable", () => {
+    expect(describeProcessesFailure(null)).toContain("processes: [{ pid, kind, rss_mb }]");
   });
 });

@@ -148,3 +148,37 @@ export const describeSearchIndexFailure = (data: unknown): string => {
 
   return `${unindexed.join(" and ")} are not indexed, so search cannot find them — run \`bin/rails search:reindex\``;
 };
+
+// --- Process memory --------------------------------------------------------
+// `GET /api/v1/health/processes` reports RSS for every process in the instance
+// (Puma, Thruster, Solid Queue supervisor/dispatcher/worker/scheduler) plus the
+// GC counters of the process that answered. A report with no `current` process
+// or no process list tells us nothing about who used the memory, so both are
+// required before the check can pass.
+export interface ProcessesPayloadShape {
+  hostname: string;
+  current: { pid: number; gc?: Record<string, unknown> };
+  processes: Array<{ pid: number; kind?: string | null; rss_mb?: number | null }>;
+  totals: { process_count: number; rss_mb: number };
+}
+
+export const isProcessesPayload = (data: unknown): data is ProcessesPayloadShape =>
+  isRecord(data) &&
+  typeof data.hostname === "string" &&
+  isRecord(data.current) &&
+  typeof data.current.pid === "number" &&
+  Array.isArray(data.processes) &&
+  data.processes.length > 0 &&
+  data.processes.every((process) => isRecord(process) && typeof process.pid === "number") &&
+  isRecord(data.totals) &&
+  typeof data.totals.process_count === "number" &&
+  typeof data.totals.rss_mb === "number";
+
+export const describeProcessesFailure = (data: unknown): string => {
+  if (!isProcessesPayload(data)) {
+    return "Expected { hostname, current: { pid, gc }, processes: [{ pid, kind, rss_mb }], totals }";
+  }
+
+  const kinds = data.processes.map((process) => process.kind ?? "unknown").join(", ");
+  return `No measurable process memory reported (saw ${data.processes.length} process(es): ${kinds})`;
+};
