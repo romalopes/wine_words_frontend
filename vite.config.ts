@@ -7,7 +7,7 @@ export default defineConfig({
     react(),
     VitePWA({
       injectRegister: null,
-      registerType: "prompt",
+      registerType: "prompt", //"autoUpdate"
       includeAssets: [
         "wine-words-icon-192.png",
         "wine-words-icon-512.png",
@@ -45,7 +45,9 @@ export default defineConfig({
       workbox: {
         cleanupOutdatedCaches: true,
         clientsClaim: true,
-        globPatterns: ["**/*.{js,css,html,ico,png,svg,jpg,jpeg,webp,woff,woff2}"],
+        globPatterns: [
+          "**/*.{js,css,html,ico,png,svg,jpg,jpeg,webp,woff,woff2}",
+        ],
         navigateFallback: "/index.html",
         navigateFallbackDenylist: [/^\/api(?:\/|$)/, /\/api\/v1(?:\/|$)/],
         runtimeCaching: [],
