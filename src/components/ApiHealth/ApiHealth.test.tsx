@@ -217,6 +217,17 @@ describe("ApiHealth", () => {
     expect(versionCheck.validate({ version: "0.0.22" })).toBe(false);
   });
 
+  // The unauthenticated-rejection guard must drop EVERY credential. Since the
+  // runner started sharing the Devise session cookie, a cookie-less Bearer
+  // header is no longer "unauthenticated" — without the omit the API answers
+  // 200 for the signed-in admin and the guard proves nothing.
+  it("the unauthenticated-rejection guard sends no credentials at all", () => {
+    const guard = API_CHECKS.find((c) => c.id === "auth-me-rejected");
+    if (!guard) throw new Error("the unauthenticated-rejection check is missing");
+    expect(guard.credentialsMode).toBe("omit");
+    expect(guard.expectedStatus).toBe(401);
+  });
+
   // --- Notification test sandbox ---------------------------------------------
 
   it("renders the Send Test Notification sandbox", () => {

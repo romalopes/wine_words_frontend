@@ -101,6 +101,21 @@ describe("runCheck", () => {
     const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
     expect((init.headers as Record<string, string>)["X-Test-Access-Token"]).toBeUndefined();
   });
+
+  // Guard checks that must prove rejection with no credentials at all override
+  // the default: with the shared session cookie attached the API authenticates
+  // the request (200), so "no Authorization header" alone proves nothing.
+  it("honours credentialsMode omit for credential-less guard checks", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(jsonResponse({ error: "x" }, 401));
+    vi.stubGlobal("fetch", fetchMock);
+
+    await runCheck({ ...publicCheck, id: "auth-me-rejected", credentialsMode: "omit" }, {});
+
+    expect(fetchMock).toHaveBeenCalledWith(
+      expect.anything(),
+      expect.objectContaining({ credentials: "omit" }),
+    );
+  });
 });
 
 describe("runWriteFlow", () => {

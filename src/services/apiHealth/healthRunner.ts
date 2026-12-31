@@ -117,7 +117,13 @@ function buildHeaders(
   return headers;
 }
 
-const FETCH_CREDENTIALS: RequestCredentials = "include";
+// Default credentials mode: the SPA and the API share a Devise session
+// (sign-in stores the user in the Rack session and CORS allows credentials), so
+// a health check must be able to ride it — without the cookie a stale Bearer
+// token 401s with "Signature has expired" even while the rest of the app works
+// (the 2026-12-31 production failure). Checks that must prove rejection with
+// no credentials at all override this via `credentialsMode: "omit"`.
+const DEFAULT_CREDENTIALS: RequestCredentials = "include";
 
 async function attemptRequest(
   check: ApiCheck,
@@ -134,7 +140,7 @@ async function attemptRequest(
       method: check.method,
       headers,
       signal: controller.signal,
-      credentials: FETCH_CREDENTIALS,
+      credentials: check.credentialsMode ?? DEFAULT_CREDENTIALS,
       ...(body ? { body } : {}),
     });
     const contentType = response.headers.get("content-type") || "";
@@ -240,7 +246,7 @@ export async function runWriteFlow(
       headers,
       body: createBody,
       signal: controller.signal,
-      credentials: FETCH_CREDENTIALS,
+      credentials: DEFAULT_CREDENTIALS,
     });
     createStatus = createResponse.status;
     const createPayload = await createResponse
@@ -261,7 +267,7 @@ export async function runWriteFlow(
           method: "DELETE",
           headers,
           signal: controller.signal,
-          credentials: FETCH_CREDENTIALS,
+          credentials: DEFAULT_CREDENTIALS,
         },
       );
       if (deleteResponse.status !== 204) {

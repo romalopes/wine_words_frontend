@@ -51,6 +51,13 @@ export interface ApiCheck {
   url: string;
   expectedStatus: number;
   requiresAuth: boolean;
+  // Fetch credentials mode for this check. Defaults to "include": the runner
+  // shares the app's Devise session cookie (same registrable domain, CORS
+  // allows credentials), so health checks authenticate like every other
+  // request. Guards that must prove rejection with NO credentials at all set
+  // "omit" — "no Authorization header" alone stopped being unauthenticated
+  // once the session cookie started riding along (2026-12-31).
+  credentialsMode?: RequestCredentials;
   validate?: ApiValidator;
   describeFailure?: (data: unknown) => string | undefined;
   latencyThresholds?: LatencyThresholds;
@@ -204,6 +211,10 @@ export const API_CHECKS: ApiCheck[] = [
     url: "/me",
     expectedStatus: 401,
     requiresAuth: false, // Intentionally exclude the auth header.
+    // And drop the session cookie too: with credentials the runner is just as
+    // authenticated as the rest of the app (the API answers 200), so this
+    // guard must send no credential of any kind to prove the 401.
+    credentialsMode: "omit",
     validate: () => true,
   },
   listCheck({
