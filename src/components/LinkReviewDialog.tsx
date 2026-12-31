@@ -45,7 +45,7 @@ function LinkReviewDialog({
     let cancelled = false;
     const timer = setTimeout(async () => {
       try {
-        const data = await reviewsApi.all({ query: q, per_page: 8 });
+        const data = await reviewsApi.all({ page: 1, query: q, per_page: 8 });
         const items = Array.isArray(data) ? data : data?.items || [];
         if (!cancelled) setResults(items.slice(0, 8));
       } catch {
