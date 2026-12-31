@@ -14,6 +14,12 @@ export interface HealthCheckOptions {
   // Widened with `| undefined` so callers can spread optional config straight
   // through without each one needing `?? undefined`.
   getAuthToken?: (() => string | null) | undefined;
+  // The private test-access gate (TEST_ACCESS_PASSWORD on the API) demands a
+  // signed token on EVERY /api/v1 request. The shared `request()` transport in
+  // ../api injects the header; these raw fetches must do the same, or every
+  // authenticated check fails with 401 "Test access required" once the gate is
+  // enabled.
+  getTestAccessToken?: (() => string | null) | undefined;
   timeoutMs?: number | undefined;
   body?: BodyInit | undefined;
 }
@@ -69,34 +75,66 @@ function redactHeaders(headers: HealthHeaders): HealthHeaders {
   return Object.fromEntries(
     Object.entries(headers).map(([key, value]) => [
       key,
-      /authorization/i.test(key) ? "Bearer [REDACTED]" : value,
+      // Both headers are credentials: the session JWT and the signed
+      // test-access gate token.
+      /authorization/i.test(key)
+        ? "Bearer [REDACTED]"
+        : /test-access/i.test(key)
+          ? "[REDACTED]"
+          : value,
     ]),
   );
 }
 
-async function attemptRequest(
-  check: ApiCheck,
-  { getAuthToken, timeoutMs, body }: HealthCheckOptions,
-): Promise<AttemptResult> {
-  const timeout = check.timeoutMs || timeoutMs || 5000;
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeout);
+// Headers the health checks must send on every attempt. Kept in one place so
+// runCheck and runWriteFlow authenticate identically to the shared `request()`
+// transport in ../api: Bearer when a session token is held, the test-access
+// gate header whenever the app holds one, and cookies — the SPA and the API
+// share a Devise session (sign-in stores the user in the Rack session and CORS
+// allows credentials), so a health check must be able to ride it too. Without
+// the cookie a stale Bearer token 401s with "Signature has expired" even while
+// the rest of the app works — the 2026-12-31 production failure.
+function buildHeaders(
+  { getAuthToken, getTestAccessToken }: HealthCheckOptions,
+  { requiresAuth, withBody }: { requiresAuth: boolean; withBody: boolean },
+): HealthHeaders {
   const headers: HealthHeaders = { Accept: "application/json" };
 
-  if (check.requiresAuth && getAuthToken) {
+  if (requiresAuth && getAuthToken) {
     const token = getAuthToken();
     if (token) headers.Authorization = `Bearer ${token}`;
   }
 
+  // The test-access gate covers every /api/v1 route, not just authenticated
+  // ones, so the header goes out whenever the app holds a token.
+  const testAccessToken = getTestAccessToken?.() ?? null;
+  if (testAccessToken) headers["X-Test-Access-Token"] = testAccessToken;
+
   // A POST/SET body always carries an explicit content type; GET checks ship
   // without one.
-  if (body) headers["Content-Type"] = "application/json";
+  if (withBody) headers["Content-Type"] = "application/json";
+
+  return headers;
+}
+
+const FETCH_CREDENTIALS: RequestCredentials = "include";
+
+async function attemptRequest(
+  check: ApiCheck,
+  options: HealthCheckOptions,
+): Promise<AttemptResult> {
+  const { timeoutMs, body } = options;
+  const timeout = check.timeoutMs || timeoutMs || 5000;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeout);
+  const headers = buildHeaders(options, { requiresAuth: check.requiresAuth, withBody: Boolean(body) });
 
   try {
     const response = await fetch(`${API_BASE_URL}${check.url}`, {
       method: check.method,
       headers,
       signal: controller.signal,
+      credentials: FETCH_CREDENTIALS,
       ...(body ? { body } : {}),
     });
     const contentType = response.headers.get("content-type") || "";
@@ -111,7 +149,7 @@ async function attemptRequest(
 
 export async function runCheck(
   check: ApiCheck,
-  { getAuthToken, timeoutMs, body }: HealthCheckOptions = {},
+  options: HealthCheckOptions = {},
 ): Promise<HealthCheckResult> {
   const start = performance.now();
   let result: AttemptResult | null = null;
@@ -119,14 +157,14 @@ export async function runCheck(
   let retried = false;
 
   try {
-    result = await attemptRequest(check, { getAuthToken, timeoutMs, body });
+    result = await attemptRequest(check, options);
   } catch (error) {
     requestError = error;
     if (isRetryableError(error)) {
       await sleep(300);
       retried = true;
       try {
-        result = await attemptRequest(check, { getAuthToken, timeoutMs, body });
+        result = await attemptRequest(check, options);
         requestError = null;
       } catch (retryError) {
         requestError = retryError;
@@ -176,10 +214,10 @@ export async function runCheck(
 // Creates a temporary producer, then deletes it. This check is manual-only.
 export async function runWriteFlow(
   check: ApiCheck,
-  { getAuthToken, timeoutMs }: HealthCheckOptions = {},
+  options: HealthCheckOptions = {},
 ): Promise<HealthCheckResult> {
   const start = performance.now();
-  const timeout = check.timeoutMs || timeoutMs || 5000;
+  const timeout = check.timeoutMs || options.timeoutMs || 5000;
   const suffix = Date.now();
   const producerName = `Health Check Temp ${suffix}`;
   const createBody = JSON.stringify({
@@ -188,14 +226,7 @@ export async function runWriteFlow(
       email: `health-check-${suffix}@winewords.com`,
     },
   });
-  const headers: HealthHeaders = {
-    Accept: "application/json",
-  };
-
-  if (getAuthToken) {
-    const token = getAuthToken();
-    if (token) headers.Authorization = `Bearer ${token}`;
-  }
+  const headers = buildHeaders(options, { requiresAuth: true, withBody: true });
 
   let createdId: unknown = null;
   let createStatus: number | null = null;
@@ -209,6 +240,7 @@ export async function runWriteFlow(
       headers,
       body: createBody,
       signal: controller.signal,
+      credentials: FETCH_CREDENTIALS,
     });
     createStatus = createResponse.status;
     const createPayload = await createResponse
@@ -229,6 +261,7 @@ export async function runWriteFlow(
           method: "DELETE",
           headers,
           signal: controller.signal,
+          credentials: FETCH_CREDENTIALS,
         },
       );
       if (deleteResponse.status !== 204) {

@@ -7,6 +7,8 @@ import {
   isSubscriptionListPayload,
   areSubscriptionFeaturesValid,
   hasStatusOk,
+  isSessionTtlHealthy,
+  describeSessionTtlFailure,
   isSearchIndexHealthy,
   describeSearchIndexFailure,
   isProcessesPayload,
@@ -101,6 +103,22 @@ export const API_CHECKS: ApiCheck[] = [
     expectedStatus: 200,
     requiresAuth: false,
     validate: hasStatusOk,
+  },
+  {
+    id: "system-session-ttl",
+    category: API_CATEGORIES.SYSTEM,
+    name: "Session Token Lifetime",
+    method: "GET",
+    url: "/health",
+    expectedStatus: 200,
+    requiresAuth: false,
+    // Public on purpose: when the lifetime is misconfigured, every
+    // AUTHENTICATED probe 401s with "Signature has expired", and this is the
+    // only row that can still name the cause without signing in.
+    validate: isSessionTtlHealthy,
+    describeFailure: describeSessionTtlFailure,
+    description:
+      "Reports the lifetime the backend signs into session JWTs. A seconds-scale value means tokens die almost immediately — the 'Signature has expired' failure seen in production on 2026-12-31 when a days value reached a seconds setting.",
   },
   {
     id: "system-detailed",

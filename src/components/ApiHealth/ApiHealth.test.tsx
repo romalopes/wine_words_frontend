@@ -22,9 +22,12 @@ vi.mock("../../services/apiHealth/healthRunner", () => ({
     mockRunWriteFlow(check, options),
 }));
 
-// Mock the token getter so no real localStorage/network is touched.
+// Mock the token getters so no real localStorage/network is touched. Both are
+// handed to the runner: the Bearer token for `requiresAuth` checks, and the
+// test-access gate token which the gate expects on EVERY /api/v1 request.
 vi.mock("../../services/api", () => ({
   getAuthToken: () => "fake-token",
+  getTestAccessToken: () => "fake-test-access-token",
 }));
 
 // Mock the auth context so the component doesn't try to talk to a real API.
@@ -158,12 +161,17 @@ describe("ApiHealth", () => {
     });
 
     // The runner must be handed a token getter that reads the *persisted*
-    // token, not a value from React state.
+    // token, not a value from React state — plus the test-access gate token,
+    // because the gate covers every /api/v1 request the runner fires.
     const call = mockRunCheck.mock.calls[0];
     if (!call) throw new Error("runCheck was never called");
     const options = call[1] as HealthCheckOptions;
     if (!options.getAuthToken) throw new Error("no token getter was passed");
     expect(options.getAuthToken()).toBe("fake-token");
+    if (!options.getTestAccessToken) {
+      throw new Error("no test-access token getter was passed");
+    }
+    expect(options.getTestAccessToken()).toBe("fake-test-access-token");
   });
 
   it("displays backend version 0.0.22 when the API reports 0.0.22, even though React is 0.0.23", async () => {

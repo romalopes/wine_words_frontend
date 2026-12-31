@@ -101,6 +101,31 @@ export const isNotificationTestDelivered = (data: unknown): boolean => {
   return true;
 };
 
+// --- Session TTL ------------------------------------------------------------
+// `GET /api/v1/health` reports the lifetime the backend signs into every
+// session JWT (`session_ttl_seconds`). A seconds-scale value shows up as 401
+// "Signature has expired" on EVERY authenticated call — the exact failure the
+// 2026-12-31 production incident produced when a days value reached a seconds
+// setting. Anything under an hour cannot be a sane session, so this row fails
+// loudly instead of leaving a page of unexplained 401s. The check needs no
+// auth on purpose: when the TTL is broken, authenticated probes are the ones
+// that fail, and this is the only one that can still explain why.
+export const isSessionTtlHealthy = (data: unknown): boolean =>
+  isRecord(data) &&
+  typeof data.session_ttl_seconds === "number" &&
+  Number.isFinite(data.session_ttl_seconds) &&
+  data.session_ttl_seconds >= 3600;
+
+export const describeSessionTtlFailure = (data: unknown): string => {
+  if (!isRecord(data) || typeof data.session_ttl_seconds !== "number") {
+    return "Expected { session_ttl_seconds: number } in the /health payload";
+  }
+  if (data.session_ttl_seconds < 60) {
+    return `Backend issues session tokens that expire after ${data.session_ttl_seconds}s — they are dead almost immediately, so every authenticated call answers 401 "Signature has expired". Sign out, sign in again, and check the backend's API_SESSION_TTL_DAYS (it is in DAYS).`;
+  }
+  return `Backend issues session tokens with a ${data.session_ttl_seconds}s lifetime — too short to be a sane session`;
+};
+
 // --- Search index ----------------------------------------------------------
 // Full-text search runs on the `searchable` tsvector columns. A NULL tsvector
 // satisfies no match, so rows that were never indexed are invisible to every

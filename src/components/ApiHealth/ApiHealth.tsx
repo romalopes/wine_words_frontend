@@ -12,7 +12,7 @@ import {
   type HealthCheckResult,
 } from "../../services/apiHealth/healthRunner";
 import { useAuth } from "../../contexts/AuthContext";
-import { getAuthToken } from "../../services/api";
+import { getAuthToken, getTestAccessToken } from "../../services/api";
 import { isAdmin } from "../../constants/roles";
 import { APP_VERSION } from "../../constants/versions";
 import ResponseInspector from "./components/ResponseInspector";
@@ -308,7 +308,7 @@ export default function ApiHealth() {
   async function runSingle(check: ApiCheck): Promise<HealthCheckResult> {
     setRunning((prev) => ({ ...prev, [check.id]: true }));
     try {
-      const result = await runCheck(check, { getAuthToken });
+      const result = await runCheck(check, { getAuthToken, getTestAccessToken });
       setResults((prev) => ({ ...prev, [check.id]: result }));
       return result;
     } finally {
@@ -326,7 +326,11 @@ export default function ApiHealth() {
       const outs: HealthCheckResult[] = [];
       for (let i = 0; i < regularChecks.length; i += CHECKS_PER_BATCH) {
         const batch = regularChecks.slice(i, i + CHECKS_PER_BATCH);
-        outs.push(...(await Promise.all(batch.map((c) => runCheck(c, { getAuthToken })))));
+        outs.push(
+          ...(await Promise.all(
+            batch.map((c) => runCheck(c, { getAuthToken, getTestAccessToken })),
+          )),
+        );
       }
       setResults((prev) => {
         const next = { ...prev };
@@ -359,7 +363,7 @@ export default function ApiHealth() {
   async function runWriteSingle(check: ApiCheck): Promise<void> {
     setRunning((prev) => ({ ...prev, [check.id]: true }));
     try {
-      const result = await runWriteFlow(check, { getAuthToken });
+      const result = await runWriteFlow(check, { getAuthToken, getTestAccessToken });
       setResults((prev) => ({ ...prev, [check.id]: result }));
     } finally {
       setRunning((prev) => ({ ...prev, [check.id]: false }));
