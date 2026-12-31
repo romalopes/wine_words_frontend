@@ -111,6 +111,13 @@ function Dashboard() {
   const [stats, setStats] = useState<Stats>(EMPTY_STATS);
   const [recentArticles, setRecentArticles] = useState<Article[]>([]);
   const [recentReviews, setRecentReviews] = useState<Review[]>([]);
+  // Loading / failure state for the two "Latest" rails. Without these the
+  // sections simply stay hidden until data arrives — and stay hidden when the
+  // API is unreachable — so the page shows nothing either way.
+  const [loadingReviews, setLoadingReviews] = useState(true);
+  const [loadingArticles, setLoadingArticles] = useState(true);
+  const [reviewsError, setReviewsError] = useState<string | null>(null);
+  const [articlesError, setArticlesError] = useState<string | null>(null);
   // Page-level search over reviews and articles.
   const [searchInput, setSearchInput] = useState("");
   const [searchResults, setSearchResults] =
@@ -153,12 +160,26 @@ function Dashboard() {
       .catch(() => setStats(EMPTY_STATS));
     articlesApi
       .list()
-      .then((data) => setRecentArticles(asArray(data).slice(0, 10)))
-      .catch(() => setRecentArticles([]));
+      .then((data) => {
+        setRecentArticles(asArray(data).slice(0, 10));
+        setArticlesError(null);
+      })
+      .catch((error: unknown) => {
+        setRecentArticles([]);
+        setArticlesError(errorMessage(error, "Failed to load articles"));
+      })
+      .finally(() => setLoadingArticles(false));
     reviewsApi
       .all()
-      .then((data) => setRecentReviews(asArray(data).slice(0, 10)))
-      .catch(() => setRecentReviews([]));
+      .then((data) => {
+        setRecentReviews(asArray(data).slice(0, 10));
+        setReviewsError(null);
+      })
+      .catch((error: unknown) => {
+        setRecentReviews([]);
+        setReviewsError(errorMessage(error, "Failed to load reviews"));
+      })
+      .finally(() => setLoadingReviews(false));
   }, []);
 
   // Search both content types for the typed term and/or the advanced filters.
@@ -523,68 +544,92 @@ function Dashboard() {
 
       {/* While a term is being searched the listing sections step aside, so the
           page shows the results rather than two competing collections. */}
-      {!searchActive && recentReviews.length > 0 && (
-        <>
-          <h2 className="dashboard__section-title">Latest Reviews</h2>
-          {viewMode === "list" ? (
-            <ReviewTable
-              reviews={recentReviews}
-              canManage={canManage}
-              user={user}
-              currentUser={user}
-              onStatusChange={handleStatusChange}
-              onEdit={handleEdit}
-              onDelete={handleDelete}
-            />
-          ) : (
-            <div className="content-grid">
-              {recentReviews.map((review) => (
-                <ReviewCard
-                  key={review.id}
-                  review={review}
-                  onOpen={() =>
-                    navigate(
-                      returnToLink(`/reviews/${review.slug || review.id}`),
-                    )
-                  }
+      {!searchActive &&
+        (loadingReviews || recentReviews.length > 0 || reviewsError) && (
+          <>
+            <h2 className="dashboard__section-title">Latest Reviews</h2>
+            {loadingReviews ? (
+              <p className="wine-management__loading" role="status">
+                Loading reviews…
+              </p>
+            ) : recentReviews.length > 0 ? (
+              viewMode === "list" ? (
+                <ReviewTable
+                  reviews={recentReviews}
+                  canManage={canManage}
+                  user={user}
                   currentUser={user}
-                  producerId={review.producer_id ?? null}
+                  onStatusChange={handleStatusChange}
+                  onEdit={handleEdit}
+                  onDelete={handleDelete}
                 />
-              ))}
-            </div>
-          )}
-        </>
-      )}
+              ) : (
+                <div className="content-grid">
+                  {recentReviews.map((review) => (
+                    <ReviewCard
+                      key={review.id}
+                      review={review}
+                      onOpen={() =>
+                        navigate(
+                          returnToLink(`/reviews/${review.slug || review.id}`),
+                        )
+                      }
+                      currentUser={user}
+                      producerId={review.producer_id ?? null}
+                    />
+                  ))}
+                </div>
+              )
+            ) : (
+              <p className="wine-management__error" role="status">
+                {reviewsError}
+              </p>
+            )}
+          </>
+        )}
 
-      {!searchActive && recentArticles.length > 0 && (
-        <>
-          <h2 className="dashboard__section-title">Latest Articles</h2>
-          {viewMode === "list" ? (
-            <ArticleTable
-              articles={recentArticles}
-              canManage={canManage}
-              user={user}
-              onStatusChange={handleStatusChange}
-              onEdit={handleEdit}
-              onDelete={handleDelete}
-            />
-          ) : (
-            <div className="content-grid dashboard__content-grid">
-              {recentArticles.map((article) => (
-                <ArticleCard
-                  key={article.id}
-                  article={article}
-                  onOpen={() =>
-                    navigate(
-                      returnToLink(`/articles/${article.slug || article.id}`),
-                    )
-                  }
+      {!searchActive &&
+        (loadingArticles || recentArticles.length > 0 || articlesError) && (
+          <>
+            <h2 className="dashboard__section-title">Latest Articles</h2>
+            {loadingArticles ? (
+              <p className="wine-management__loading" role="status">
+                Loading articles…
+              </p>
+            ) : recentArticles.length > 0 ? (
+              viewMode === "list" ? (
+                <ArticleTable
+                  articles={recentArticles}
+                  canManage={canManage}
+                  user={user}
+                  onStatusChange={handleStatusChange}
+                  onEdit={handleEdit}
+                  onDelete={handleDelete}
                 />
-              ))}
-            </div>
-          )}
-        </>
-      )}
+              ) : (
+                <div className="content-grid dashboard__content-grid">
+                  {recentArticles.map((article) => (
+                    <ArticleCard
+                      key={article.id}
+                      article={article}
+                      onOpen={() =>
+                        navigate(
+                          returnToLink(
+                            `/articles/${article.slug || article.id}`,
+                          ),
+                        )
+                      }
+                    />
+                  ))}
+                </div>
+              )
+            ) : (
+              <p className="wine-management__error" role="status">
+                {articlesError}
+              </p>
+            )}
+          </>
+        )}
     </main>
   );
 }

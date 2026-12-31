@@ -680,4 +680,65 @@ describe("Dashboard search", () => {
       screen.getAllByRole("button", { name: "Set status to Archive" }),
     ).toHaveLength(2);
   });
+
+  it("shows loading messages while the latest rails load", async () => {
+    // Pending requests keep the dashboard in its loading state.
+    mockReviewsAll.mockReset().mockImplementation(() => new Promise(() => {}));
+    mockArticlesList.mockReset().mockImplementation(() => new Promise(() => {}));
+
+    renderDashboard();
+
+    expect(screen.getByText("Loading reviews…")).toBeInTheDocument();
+    expect(screen.getByText("Loading articles…")).toBeInTheDocument();
+    // Let the resolved stats promise settle inside the test.
+    await act(async () => {});
+  });
+
+  it("replaces the loading messages with the rails once loaded", async () => {
+    let resolveReviews!: (value: unknown) => void;
+    let resolveArticles!: (value: unknown) => void;
+    mockReviewsAll.mockReset().mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          resolveReviews = resolve;
+        }),
+    );
+    mockArticlesList.mockReset().mockImplementation(
+      () =>
+        new Promise((resolve) => {
+          resolveArticles = resolve;
+        }),
+    );
+
+    renderDashboard();
+
+    expect(screen.getByText("Loading reviews…")).toBeInTheDocument();
+    expect(screen.getByText("Loading articles…")).toBeInTheDocument();
+
+    await act(async () => {
+      resolveReviews([makeReview({ id: 9, title: "Latest review" })]);
+      resolveArticles([makeArticle({ id: 10, title: "Latest article" })]);
+    });
+
+    expect(screen.queryByText("Loading reviews…")).not.toBeInTheDocument();
+    expect(screen.queryByText("Loading articles…")).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Latest review" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Latest article" }),
+    ).toBeInTheDocument();
+  });
+
+  it("shows an error message when the latest rails fail to load", async () => {
+    // Server off / unreachable: the requests reject rather than resolve.
+    mockReviewsAll.mockReset().mockRejectedValue(new Error("Network error"));
+    mockArticlesList.mockReset().mockRejectedValue(new Error("Network error"));
+
+    renderDashboard();
+
+    expect(await screen.findAllByText("Network error")).toHaveLength(2);
+    expect(screen.queryByText("Loading reviews…")).not.toBeInTheDocument();
+    expect(screen.queryByText("Loading articles…")).not.toBeInTheDocument();
+  });
 });
